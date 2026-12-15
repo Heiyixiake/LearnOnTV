@@ -1,6 +1,6 @@
 # StudyOnTV for Home Assistant
 
-把「题了个题」电视端的学习状态与远程控制接进 Home Assistant。这个自定义集成（custom integration）通过设备自带的局域网 HTTP 接口轮询数据做面板展示和周报统计，并提供常用快捷控制按钮（调用 `POST /api/remote`）。
+把「LearnOnTV」电视端的学习状态与远程控制接进 Home Assistant。这个自定义集成（custom integration）通过设备自带的局域网 HTTP 接口轮询数据做面板展示和周报统计，并提供常用快捷控制按钮（调用 `POST /api/remote`）。
 
 - 按需授权：默认只需 **只读** 权限（请求 `GET /api/state` 和 `GET /api/device`）；如果需要使用控制按钮（临时解锁、立即锁定、恢复按规则管控、奖励/扣减时长），在设备端为集成令牌勾选 **控制** 权限即可，不会修改规则、题库、密码或权限。
 - 不包含自动发现：设备没有 mDNS / SSDP 广播，需要在 HA 里手动填写电视的 IP 和端口。
@@ -157,7 +157,7 @@ HACS 只从仓库根目录的 `custom_components/` 安装集成。本仓库把�
   ```
 
 - 电视 IP 变了。建议在路由器上给电视设置 DHCP 固定租约；
-- 题了个题 App 被系统清理或手动关闭，8099 不再响应；重新打开 App 后恢复；
+- LearnOnTV App 被系统清理或手动关闭，8099 不再响应；重新打开 App 后恢复；
 - HA 和电视不在同一网段，或 Wi-Fi 开了 AP 隔离 / 访客网络隔离；
 - HA 跑在 Docker 里且网络模式特殊，容器可能访问不到局域网，可先用 `docker exec` 在容器内执行上面的 `curl`；
 - 设备只提供 HTTP，不支持 HTTPS；主机字段也不要带端口（端口单独填）。

@@ -1,6 +1,6 @@
 # iOS / macOS 快捷指令
 
-用 Apple 的「快捷指令」在 iPhone、iPad、Apple Watch 或 Mac 上控制电视端的「题了个题」：一键临时解锁、查看剩余时间、立即锁定。
+用 Apple 的「快捷指令」在 iPhone、iPad、Apple Watch 或 Mac 上控制电视端的「LearnOnTV」：一键临时解锁、查看剩余时间、立即锁定。
 
 仓库不附带 `.shortcut` 文件。快捷指令需要在 Apple 设备上生成和签名，Windows 上无法可靠地产出可导入的二进制包，所以下面用可以照着点的步骤代替。
 

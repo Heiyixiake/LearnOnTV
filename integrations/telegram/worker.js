@@ -1,5 +1,5 @@
 /**
- * 「题了个题」Telegram 机器人（Cloudflare Worker，零依赖 ES module）
+ * 「LearnOnTV」Telegram 机器人（Cloudflare Worker，零依赖 ES module）
  *
  * 消息流：
  *   Telegram → 本 Worker（校验 secret token + chat 白名单）→ cloudflared 隧道 → 电视 8099

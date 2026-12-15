@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: 题了个题 · 局域网 API
+  title: LearnOnTV · 局域网 API
   version: 1.0.0
   description: |
     设备端局域网 HTTP API，默认监听 8099 端口（若被占用会回落到 8090，以 GET /api/hello 返回的 port 为准）。
@@ -1472,7 +1472,7 @@ paths:
     put:
       tags: [device]
       operationId: setDesktopMode
-      summary: 开启 / 关闭「把题了个题当电视桌面」
+      summary: 开启 / 关闭「把 LearnOnTV 当电视桌面」
       description: 只切换桌面 alias，不重启进程；开启后会自动打开系统的选择桌面对话框。非电视安装包或切换失败返回 500。
       requestBody:
         required: true

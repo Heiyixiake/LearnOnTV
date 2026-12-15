@@ -85,7 +85,7 @@
 2. **`heal()` 只写 `ENABLED_ACCESSIBILITY_SERVICES`，没写 `ACCESSIBILITY_ENABLED=1`**。若固件把开关本身置 0，补回服务串是无效的（读侧要求两者同时成立）。
 3. **读-改-写竞态**：`heal()` 先 `getString` 再 `putString` 整串覆盖。若同一时刻另一个守护应用（或系统本身）也在写这一行，会互相覆盖——补丁注释里的"只追加自己的段"只在"没有并发写者"时成立。
 4. **同步触发条件依赖厂商实现**：settings 写入是否以 `syncToNetwork=true` 通知变更、`SettingsProvider` 是否参与该路径，是"约 30 秒内触发"成立的前提；这条前提没有文档保证。
-5. **账户列表污染**：`Account("StudyOnTV", ...)` 会出现在系统"账户"里（多数电视该入口被裁剪，反而更难排查）；家长看到"题了个题"账户容易当成可疑行为。
+5. **账户列表污染**：`Account("StudyOnTV", ...)` 会出现在系统"账户"里（多数电视该入口被裁剪，反而更难排查）；家长看到"LearnOnTV"账户容易当成可疑行为。
 6. **`WRITE_SECURE_SETTINGS` 是整机级权限**：能改的是 `Settings.Secure` 全局表，`heal()` 每次启动都读写它。这与 `keepalive-analysis.md` F3 的立场（"不自动改固件整机开关，只在诊断页给命令让家长自行决定"）直接冲突，需要在产品层面先统一口径。
 
 ---
@@ -146,7 +146,7 @@
 | V3 | 系统"自动同步"总开关状态 | `adb shell dumpsys content \| grep -i "master sync"` / `settings get content_master_sync_automatically` | 关闭时 SyncAdapter 是否完全失效 | 电视默认状态即需记录 |
 | V4 | 固件摘无障碍时到底写了什么 | 触发厂商清理/休眠前后 `settings get secure enabled_accessibility_services` + `accessibility_enabled` | 是否真的只改前者（决定 `heal()` 是否要补 `ACCESSIBILITY_ENABLED`） | 小米（#73）、当贝（#77） |
 | V5 | 服务声明最小可用集合 | 改成 `exported="true"` + `BIND_SYNC_ADAPTER` 与补丁写法各测一次 | 哪种 `dumpsys` 里 `SyncAdapterBindService` 真的被 bind | 1 台即可 |
-| V6 | 账户条目对家长/孩子的观感 | 设置 → 账户 / `dumpsys account` | 是否出现"题了个题"账户、能否被误删 | 小屏电视 UI |
+| V6 | 账户条目对家长/孩子的观感 | 设置 → 账户 / `dumpsys account` | 是否出现"LearnOnTV"账户、能否被误删 | 小屏电视 UI |
 | V7 | NLS 对照实验（建议同轮做） | `adb shell cmd notification allow_listener com.studyontv.tv/.XxxListener` → `dumpsys notification \| grep -i listener` → 杀进程 / 强停 | "杀进程"后是否 rebind、"强停"后是否 rebind | 同上；重点看电视是否裁剪"通知使用权"入口 |
 | V8 | 功耗与唤醒副作用 | 8 小时 `dumpsys batterystats` 前后对比 | 新增唤醒次数、是否影响待机 | 1 台 |
 

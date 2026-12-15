@@ -149,7 +149,7 @@ export default function AiGenerateDialog({open,onOpenChange,sessionId,onOpenImpo
 
  const base=resolveAgentBaseUrl();
  const scopeDesc=[aiForm.level.trim(),aiForm.subject.trim(),aiForm.topic.trim()].filter(Boolean).join(' · ')||t('bank.t032');
- const agentPrompt=`请给「题了个题」出 ${aiForm.count} 道题，范围：${scopeDesc}${aiForm.fromWrongBook?t('bank.t033'):''}。\n只返回 JSON：{"items":[{"type":"single","q":"题干","a":["选项A","选项B"],"k":1,"difficulty":2,"subject":"${aiForm.subject.trim()||t('bank.t002')}","level":"${aiForm.level.trim()||t('bank.t034')}","bank":"${aiForm.bank.trim()||'默认题库'}","tip":"解析"}]}\ntype 可用 single / multiple（correctIndices）/ boolean（a 固定 ["正确","错误"]，k 0 或 1）/ text（answers）/ subjective（modelAnswer、rubric）。\n难度 1-5，题干不要 HTML。完整字段和示例：https://github.com/Heiyixiake/LearnOnTV/blob/main/docs/question-format.md`;
+ const agentPrompt=`请给「LearnOnTV」出 ${aiForm.count} 道题，范围：${scopeDesc}${aiForm.fromWrongBook?t('bank.t033'):''}。\n只返回 JSON：{"items":[{"type":"single","q":"题干","a":["选项A","选项B"],"k":1,"difficulty":2,"subject":"${aiForm.subject.trim()||t('bank.t002')}","level":"${aiForm.level.trim()||t('bank.t034')}","bank":"${aiForm.bank.trim()||'默认题库'}","tip":"解析"}]}\ntype 可用 single / multiple（correctIndices）/ boolean（a 固定 ["正确","错误"]，k 0 或 1）/ text（answers）/ subjective（modelAnswer、rubric）。\n难度 1-5，题干不要 HTML。完整字段和示例：https://github.com/Heiyixiake/LearnOnTV/blob/main/docs/question-format.md`;
  const jsonPrompt=agentPrompt+t('bank.t035', { p1: base });
  const aiSelected=aiItems.filter((q:any)=>q.include).length;
 

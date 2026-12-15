@@ -19,7 +19,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * 家长端首页：
- * 1. 自动扫描并记住家里运行「题了个题」的电视与平板（支持按 deviceId 自动跟进 IP 变化）；
+ * 1. 自动扫描并记住家里运行「LearnOnTV」的电视与平板（支持按 deviceId 自动跟进 IP 变化）；
  * 2. 一键打开任意设备的 `/admin/` 家长管理后台；
  * 3. 一键进入「无线 ADB 开启权限」向导（只授权，不安装应用）；
  * 4. 支持手动输入局域网 IP 探测与复制电脑管理网址。
@@ -80,7 +80,7 @@ class ParentHomeActivity : Activity() {
         }
         scroll.addView(root)
 
-        // 顶部标题栏：左侧「题了个题 + 版本号」，右侧「添加设备」直达无线安装
+        // 顶部标题栏：左侧「LearnOnTV + 版本号」，右侧「添加设备」直达无线安装
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL

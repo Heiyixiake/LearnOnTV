@@ -1,5 +1,5 @@
 {
-  "name": "题了个题 - 每天 21:00 学习汇总",
+  "name": "LearnOnTV - 每天 21:00 学习汇总",
   "nodes": [
     {
       "parameters": {
@@ -40,7 +40,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const state = $input.first().json;\nconst today = state.today || {};\nconst learning = state.learning || {};\n\nconst rounds = Number(state.roundsDoneToday ?? 0);\nconst used = Math.round(Number(today.usedMinutes || 0));\nconst answered = Number(today.answered || 0);\nconst correct = Number(today.correct || 0);\nconst accuracy = Number(today.accuracy || 0);\nconst remaining = Number(learning.remainingSeconds || 0);\n\nconst reasons = {\n  '': '可以观看',\n  locked: '家长锁定中',\n  rest: '强制休息中',\n  feedback: '等待批改结果',\n  quota: '今日配额已用完',\n  schedule: '不在可用时段',\n  rounds: '今日答题组数已用完',\n  timeup: '可看时长已用完'\n};\nconst reason = reasons[learning.reason] || learning.reason || '未知';\nconst remainingText = remaining < 0 ? '不限时' : `${Math.max(0, Math.round(remaining / 60))} 分钟`;\n\nconst text = [\n  '题了个题 · 今日学习汇总',\n  `状态：${reason}`,\n  `剩余可看：${remainingText}`,\n  `今日已看：${used} 分钟`,\n  `今日答题：答对 ${correct} / ${answered} 题（准确率 ${accuracy}%）`,\n  `完成答题组：${rounds} 组`\n].join('\\n');\n\nreturn [{ json: { text } }];"
+        "jsCode": "const state = $input.first().json;\nconst today = state.today || {};\nconst learning = state.learning || {};\n\nconst rounds = Number(state.roundsDoneToday ?? 0);\nconst used = Math.round(Number(today.usedMinutes || 0));\nconst answered = Number(today.answered || 0);\nconst correct = Number(today.correct || 0);\nconst accuracy = Number(today.accuracy || 0);\nconst remaining = Number(learning.remainingSeconds || 0);\n\nconst reasons = {\n  '': '可以观看',\n  locked: '家长锁定中',\n  rest: '强制休息中',\n  feedback: '等待批改结果',\n  quota: '今日配额已用完',\n  schedule: '不在可用时段',\n  rounds: '今日答题组数已用完',\n  timeup: '可看时长已用完'\n};\nconst reason = reasons[learning.reason] || learning.reason || '未知';\nconst remainingText = remaining < 0 ? '不限时' : `${Math.max(0, Math.round(remaining / 60))} 分钟`;\n\nconst text = [\n  'LearnOnTV · 今日学习汇总',\n  `状态：${reason}`,\n  `剩余可看：${remainingText}`,\n  `今日已看：${used} 分钟`,\n  `今日答题：答对 ${correct} / ${answered} 题（准确率 ${accuracy}%）`,\n  `完成答题组：${rounds} 组`\n].join('\\n');\n\nreturn [{ json: { text } }];"
       },
       "id": "2a7d2b1b-2100-4d02-9002-000000000203",
       "name": "整理今日汇总",

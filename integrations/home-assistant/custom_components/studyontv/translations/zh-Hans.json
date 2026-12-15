@@ -2,7 +2,7 @@
   "config": {
     "step": {
       "user": {
-        "title": "连接题了个题",
+        "title": "连接 LearnOnTV",
         "description": "填写电视的局域网地址，以及在设备「设置 → 家庭自动化」里生成的集成令牌。",
         "data": {
           "host": "主机",
@@ -18,7 +18,7 @@
     },
     "error": {
       "invalid_auth": "令牌被拒绝（401/403）。请确认设备端已启用家庭自动化，并且令牌有只读权限。",
-      "cannot_connect": "无法连接设备。请检查 IP、端口，以及电视上的题了个题是否正在运行。",
+      "cannot_connect": "无法连接设备。请检查 IP、端口，以及电视上的 LearnOnTV 是否正在运行。",
       "rate_limited": "设备正在限流（429）。请等待一分钟再试。",
       "unknown": "未知错误。"
     },
@@ -29,7 +29,7 @@
   "options": {
     "step": {
       "init": {
-        "title": "题了个题选项",
+        "title": "LearnOnTV 选项",
         "description": "设置轮询间隔。每次轮询会请求 /api/state 和 /api/device 各一次。",
         "data": {
           "scan_interval": "扫描间隔（秒）"

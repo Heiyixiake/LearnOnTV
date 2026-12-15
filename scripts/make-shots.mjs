@@ -54,7 +54,7 @@ for(const [type,source,name] of jobs){
  .window-dot{width:7px;height:7px;background:#a3ad9b;border-radius:50%}.window-title{flex:1;text-align:center;padding-right:39px}
  .stand{height:42px;width:100px;background:#262c25;margin:auto}
  .foot{height:12px;border-radius:8px;background:#343b31;width:320px;margin:auto}
- </style><div class="stage"><div class="device">${browser?'<div class="window-bar"><span class="window-dot"></span><span class="window-dot"></span><span class="window-dot"></span><span class="window-title">题了个题 · 家长管理</span></div>':''}<div class="screen"><img src="${src}"></div></div>${type==='tv'?'<div class="stand"></div><div class="foot"></div>':''}</div>`;
+ </style><div class="stage"><div class="device">${browser?'<div class="window-bar"><span class="window-dot"></span><span class="window-dot"></span><span class="window-dot"></span><span class="window-title">LearnOnTV · 家长管理</span></div>':''}<div class="screen"><img src="${src}"></div></div>${type==='tv'?'<div class="stand"></div><div class="foot"></div>':''}</div>`;
  const temp=join(tmpdir(),'study-frame-'+basename(name)+'.html');writeFileSync(temp,html);
  const profile=mkdtempSync(join(tmpdir(),'study-shots-chrome-'));
  try {
