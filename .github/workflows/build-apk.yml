@@ -1,6 +1,6 @@
 name: 构建中文版安装包（TV / 手机平板 / 家长端）
 
-# 推送到 main 或手动触发：构建三端 debug APK（免签名，可直接安装），
+# 推送到 main 或手动触发：构建三端 debug APK（用仓库 Secrets 里的固定证书签名，可直接安装、可覆盖升级），
 # 覆盖发布到固定 tag `build-latest`，供电视首启二维码、update.json 固定直链下载。
 on:
   workflow_dispatch:
@@ -52,6 +52,23 @@ jobs:
           npm ci
           npm test
           npm run build
+
+      - name: 写入固定签名证书（覆盖安装与在线更新需要签名一致）
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.KEY_PASS }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::warning::未配置 KEYSTORE_BASE64，将使用临时 debug 签名，每次构建的安装包无法相互覆盖"
+            exit 0
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/learnontv-signing.p12"
+          printf 'KEYSTORE_PATH=%s\nKEYSTORE_PASS=%s\nKEY_ALIAS=%s\nKEY_PASS=%s\n' \
+            "$RUNNER_TEMP/learnontv-signing.p12" "$KEYSTORE_PASS" "$KEY_ALIAS" "$KEY_PASS" \
+            > app/native/local.properties
+          echo "已写入固定签名配置"
 
       - name: 构建 TV + 手机平板 + 家长端 Debug APK
         working-directory: app/native

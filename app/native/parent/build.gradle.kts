@@ -53,6 +53,10 @@ android {
             // 注意：不要加 applicationIdSuffix = ".debug"。
             // CI 发布到 build-latest 的三端 APK 都是 debug 构建，家长端无线 ADB 授权
             // 与面板里写死的包名（com.studyontv.tv / com.studyontv.mobile）必须与安装包一致。
+            // 配置了固定签名证书（local.properties / CI Secrets）时 debug 也用它签名，
+            // 保证每次构建签名一致，新包可以直接覆盖安装和在线更新。
+            val cfg = signingConfigs.getByName("release")
+            if (cfg.storeFile != null) signingConfig = cfg
         }
         release {
             isMinifyEnabled = false
