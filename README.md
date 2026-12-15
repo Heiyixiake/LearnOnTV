@@ -2,7 +2,7 @@
 
 面向电视 / 平板 / 手机的学习与屏幕时间管理应用，基于 [chadyi/StudyOnTV](https://github.com/chadyi/StudyOnTV) 改造的**简体中文单语言版本**，并重做了首次启动的交付链路与各层级交互。
 
-> 说明：本仓库默认私有。上游采用 **Source Available License — Personal Use Only**，对外分发/商用前请先确认已获得原作者授权（详见 [LICENSE](./LICENSE)）。
+> 说明：本仓库已设为 **Public**，Release 固定直链与 `update.json` 可被手机扫码匿名下载。上游采用 **Source Available License — Personal Use Only**，对外分发/商用前请先确认已获得原作者授权（详见 [LICENSE](./LICENSE)）。
 
 ---
 
@@ -32,9 +32,8 @@
 
 - 电视端二维码内容 = `LearnOnTV-Parent.apk` 固定直链（代码中集中在 `AppLinks.kt`）。
 - 应用内检查更新只需读 `main` 分支的 `update.json`（三端资产 URL 已指向固定直链）。
-- **注意**：GitHub Release 资产只有在仓库**公开**时才能被未登录的手机扫码直接下载、被应用内更新直接读取。如果仓库保持私有，请任选其一：
-  1. 把本仓库设为 Public（需自行评估上游许可与分发合规）；
-  2. 新建一个公开的「仅发布安装包」仓库（例如 `LearnOnTV-Releases`），把其 Release 地址和 `update.json` 地址同步替换到 `AppLinks.kt`、`ParentLinks.kt`、`update.json` 与构建 workflow 中。
+- 仓库已设为**公开**，上述 Release 资产与 `update.json` 均可匿名访问，手机扫码即可直接下载。
+- 若今后改回私有，将导致扫码下载与应用内更新失效；届时需要恢复公开，或新建一个公开的「仅发布安装包」仓库并同步替换 `AppLinks.kt`、`ParentLinks.kt`、`update.json` 与构建 workflow 中的地址。
 
 ---
 
