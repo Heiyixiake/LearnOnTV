@@ -171,7 +171,7 @@ export async function downloadLogs() {
     const blob = await response.blob();
     const name =
       (response.headers.get('content-disposition') || '').match(/filename="?([^";]+)"?/)?.[1] ||
-      'studyontv-logs.zip';
+      'learnontv-logs.zip';
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;

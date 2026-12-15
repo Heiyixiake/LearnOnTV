@@ -21,8 +21,8 @@
 ## 回归入口
 
 ```text
-adb -s <测试设备> shell am instrument -w -e home 1 com.studyontv.tv.debug.test/com.studyontv.tv.RegressionInstrumentation
-adb -s <独立调试模拟器> shell am instrument -w -e homeUi 1 com.studyontv.tv.debug.test/com.studyontv.tv.RegressionInstrumentation
+adb -s <测试设备> shell am instrument -w -e home 1 com.learnontv.tv.debug.test/com.learnontv.tv.RegressionInstrumentation
+adb -s <独立调试模拟器> shell am instrument -w -e homeUi 1 com.learnontv.tv.debug.test/com.learnontv.tv.RegressionInstrumentation
 ```
 
 `home` 使用独立数据库，覆盖能力声明、Home/多任务键完整序列、与返回/方向/音量键组合导致的时间戳变化、丢失 UP 后恢复、快照时效、配置/余额/孩子/答题/期限发布。

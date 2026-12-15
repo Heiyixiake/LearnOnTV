@@ -1287,7 +1287,7 @@ paths:
           description: ZIP 文件
           headers:
             Content-Disposition:
-              description: 附件文件名，形如 attachment; filename="studyontv-logs-YYYYMMDD-HHmm.zip"
+              description: 附件文件名，形如 attachment; filename="learnontv-logs-YYYYMMDD-HHmm.zip"
               schema:
                 type: string
           content:
@@ -1303,7 +1303,7 @@ paths:
       operationId: getDevice
       summary: 设备信息与能力自检
       description: |
-        设备名、版本、IP、端口、防卸载、电视桌面、开机自启、门禁诊断、时区、保活、Bugly 与崩溃上报状态。
+        设备名、版本、IP、端口、防卸载、电视桌面、开机自启、门禁诊断、时区、保活与崩溃上报状态。
         集成令牌需要「只读」权限。
       security:
         - adminToken: []
@@ -1383,38 +1383,6 @@ paths:
                     type: boolean
                   crashUpload:
                     $ref: '#/components/schemas/CrashUploadState'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-  /api/device/bugly:
-    put:
-      tags: [device]
-      operationId: updateBuglyConsent
-      summary: 开启 / 关闭 Bugly 崩溃采集
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [enabled]
-              properties:
-                enabled:
-                  type: boolean
-      responses:
-        '200':
-          description: 保存结果
-          content:
-            application/json:
-              schema:
-                type: object
-                required: [ok, buglyConsent]
-                properties:
-                  ok:
-                    type: boolean
-                  buglyConsent:
-                    type: boolean
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -1933,7 +1901,7 @@ paths:
           description: 整机备份 JSON
           headers:
             Content-Disposition:
-              description: 可选附件下载头，如 attachment; filename="studyontv-backup-YYYYMMDD-HHmm.json"
+              description: 可选附件下载头，如 attachment; filename="learnontv-backup-YYYYMMDD-HHmm.json"
               schema:
                 type: string
           content:
@@ -2109,7 +2077,7 @@ components:
       properties:
         app:
           type: string
-          example: StudyOnTV
+          example: LearnOnTV
         version:
           type: string
           example: 1.8.0
@@ -3777,7 +3745,6 @@ components:
         - timezone
         - deviceTime
         - keepalive
-        - buglyConsent
         - crashUpload
       properties:
         name:
@@ -3818,8 +3785,6 @@ components:
           description: 业务时间来源。Android 13 及以上优先使用可用的网络时钟，其余情况使用系统时间。
         keepalive:
           $ref: '#/components/schemas/KeepAliveInfo'
-        buglyConsent:
-          type: boolean
         crashUpload:
           $ref: '#/components/schemas/CrashUploadState'
     HolidayInfo:
@@ -4258,7 +4223,7 @@ components:
       properties:
         app:
           type: string
-          example: StudyOnTV
+          example: LearnOnTV
         version:
           type: integer
           description: 备份格式版本号

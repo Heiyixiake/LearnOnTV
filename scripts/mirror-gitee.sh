@@ -6,11 +6,11 @@
 #   GITEE_TOKEN=xxxx ./scripts/mirror-gitee.sh --release v0.3.35   # 另外建发行版并上传 release-artifacts 里的 APK
 #
 # 令牌：Gitee → 设置 → 私人令牌，勾选 projects 权限，只给这一台机器用，用完可以撤销。
-# 可选环境变量：GITEE_REPO（默认 StudyOnTV）、GITEE_LOGIN（默认取令牌对应用户名）。
+# 可选环境变量：GITEE_REPO（默认 LearnOnTV）、GITEE_LOGIN（默认取令牌对应用户名）。
 set -euo pipefail
 
 TOKEN="${GITEE_TOKEN:-}"
-REPO="${GITEE_REPO:-StudyOnTV}"
+REPO="${GITEE_REPO:-LearnOnTV}"
 RELEASE_TAG=""
 [[ "${1:-}" == "--release" ]] && RELEASE_TAG="${2:-}"
 

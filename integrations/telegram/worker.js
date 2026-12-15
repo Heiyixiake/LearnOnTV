@@ -7,8 +7,8 @@
  * 需要的环境变量（用 wrangler secret put 写入，不要写进 wrangler.toml）：
  *   TELEGRAM_BOT_TOKEN        BotFather 给的机器人令牌
  *   TELEGRAM_WEBHOOK_SECRET   setWebhook 时设置的 secret_token
- *   STUDYONTV_URL             cloudflared 隧道地址，例如 https://xxx.trycloudflare.com
- *   STUDYONTV_TOKEN           家长面板生成的集成令牌（sotv_ 开头）
+ *   LEARNONTV_URL             cloudflared 隧道地址，例如 https://xxx.trycloudflare.com
+ *   LEARNONTV_TOKEN           家长面板生成的集成令牌（sotv_ 开头）
  *   ALLOWED_CHAT_IDS          允许使用的 chat id，逗号或空格分隔
  */
 
@@ -216,13 +216,13 @@ function reasonText(reason) {
 }
 
 async function deviceFetch(env, path, init = {}) {
-  const base = String(env.STUDYONTV_URL || "").trim().replace(/\/+$/, "");
-  const token = String(env.STUDYONTV_TOKEN || "").trim();
+  const base = String(env.LEARNONTV_URL || "").trim().replace(/\/+$/, "");
+  const token = String(env.LEARNONTV_TOKEN || "").trim();
   if (!base) {
-    throw new AppError("Worker 未配置 STUDYONTV_URL，请填入 cloudflared 提供的 HTTPS 地址。");
+    throw new AppError("Worker 未配置 LEARNONTV_URL，请填入 cloudflared 提供的 HTTPS 地址。");
   }
   if (!token) {
-    throw new AppError("Worker 未配置 STUDYONTV_TOKEN，请填入家长面板生成的集成令牌。");
+    throw new AppError("Worker 未配置 LEARNONTV_TOKEN，请填入家长面板生成的集成令牌。");
   }
 
   const controller = new AbortController();
@@ -242,7 +242,7 @@ async function deviceFetch(env, path, init = {}) {
     if (error && error.name === "AbortError") {
       throw new AppError("连接电视超时（10 秒）。请确认电视开着、App 在运行，并且 cloudflared 隧道在线。");
     }
-    throw new AppError(`连不上电视：${base}。请确认 STUDYONTV_URL 是 cloudflared 提供的 HTTPS 隧道地址，并且隧道在线。`);
+    throw new AppError(`连不上电视：${base}。请确认 LEARNONTV_URL 是 cloudflared 提供的 HTTPS 隧道地址，并且隧道在线。`);
   } finally {
     clearTimeout(timer);
   }
@@ -258,7 +258,7 @@ async function deviceFetch(env, path, init = {}) {
   }
   if (!response.ok) throw new DeviceError(response.status, data);
   if (data === null) {
-    throw new AppError("电视返回了非 JSON 内容，请检查 STUDYONTV_URL 是否指向 8099 端口。");
+    throw new AppError("电视返回了非 JSON 内容，请检查 LEARNONTV_URL 是否指向 8099 端口。");
   }
   return data;
 }
@@ -294,7 +294,7 @@ function allowedChatIds(env) {
 function describeError(error) {
   if (error instanceof DeviceError) {
     if (error.status === 401) {
-      return "集成令牌无效或已吊销。请在家长面板重新生成令牌，并更新 Worker 的 STUDYONTV_TOKEN。";
+      return "集成令牌无效或已吊销。请在家长面板重新生成令牌，并更新 Worker 的 LEARNONTV_TOKEN。";
     }
     if (error.status === 403) {
       return "集成令牌权限不足：控制命令需要「控制」权限，/status 需要「只读」权限。";

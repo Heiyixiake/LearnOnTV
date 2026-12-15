@@ -1,12 +1,11 @@
 # Android 4.0+ 整机管控 PoC（legacy）
 
-本文说明独立包 `com.studyontv.legacy` 中的整机管控 PoC：它尝试在 Android 4.0+ 上实现“前台服务 + 悬浮拦截 + 每日用量上限 + 开机自启”。这是一个可用于评估的技术验证，不是绕过系统安全模型的成品管控方案。
+本文说明独立包 `com.learnontv.legacy` 中的整机管控 PoC：它尝试在 Android 4.0+ 上实现“前台服务 + 悬浮拦截 + 每日用量上限 + 开机自启”。这是一个可用于评估的技术验证，不是绕过系统安全模型的成品管控方案。
 
 - 模块目录：`app/native/legacy`
-- 包名：`com.studyontv.legacy`（与现代版数据完全分开）
+- 包名：`com.learnontv.legacy`（与现代版数据完全分开）
 - minSdk 14、targetSdk 34、compileSdk 36
-- 验证环境：Android 4.4.2（API 19，AVD `StudyOnTV_API19`）、Android 16（API 36）模拟器
-- 截图：[拦截层](screenshots/legacy-gate.png)、[家长设置](screenshots/legacy-settings.png)
+- 验证环境：Android 4.4.2（API 19，AVD `LearnOnTV_API19`）、Android 16（API 36）模拟器
 
 ## 架构
 
@@ -85,7 +84,7 @@ gradle -p app/native :legacy:assembleRelease
 
 # 安装并启动
 adb -s emulator-5560 install -r app/native/legacy/build/outputs/apk/debug/legacy-debug.apk
-adb -s emulator-5560 shell am start -n com.studyontv.legacy/.LegacyActivity
+adb -s emulator-5560 shell am start -n com.learnontv.legacy/.LegacyActivity
 
 # 查看日志
 adb -s emulator-5560 logcat -s LegacyService:* LegacyGate:* LegacyBoot:* LegacyWatchdog:*
@@ -107,7 +106,7 @@ adb -s emulator-5560 logcat -s LegacyService:* LegacyGate:* LegacyBoot:* LegacyW
 | Debug / Release 构建 | 通过 | `:legacy:assembleDebug`、`:legacy:assembleRelease` 均 BUILD SUCCESSFUL |
 | Android 4.4.2 安装与启动 | 通过 | 服务日志 `service created` |
 | MENU → PIN → 设置表单 | 通过 | 默认 PIN `1234`，表单正常显示 |
-| 0 分钟立即拦截 + 截图 | 通过 | `gate shown`，[legacy-gate.png](screenshots/legacy-gate.png) |
+| 0 分钟立即拦截 + 截图 | 通过 | `gate shown` |
 | 外部应用用量累计 | 通过 | 系统设置停留 15 秒 / 30 秒时 `used=15s` / `used=30s` |
 | 重置今日用量 | 通过 | 状态恢复 `今日已用 0 分钟` |
 | 开机自启 | 通过 | `LegacyBoot: service requested after boot` → `service created` |
@@ -143,12 +142,12 @@ adb -s emulator-5560 logcat -s LegacyService:* LegacyGate:* LegacyBoot:* LegacyW
 ## 相关文件
 
 - `app/native/legacy/src/main/AndroidManifest.xml`
-- `app/native/legacy/src/main/java/com/studyontv/legacy/LegacyService.java`
-- `app/native/legacy/src/main/java/com/studyontv/legacy/LegacyGate.java`
-- `app/native/legacy/src/main/java/com/studyontv/legacy/LegacyPrefs.java`
-- `app/native/legacy/src/main/java/com/studyontv/legacy/LegacySettingsActivity.java`
-- `app/native/legacy/src/main/java/com/studyontv/legacy/LegacyActivity.java`
-- `app/native/legacy/src/main/java/com/studyontv/legacy/BootReceiver.java`
-- `app/native/legacy/src/main/java/com/studyontv/legacy/LegacyWatchdogReceiver.java`
-- `app/native/legacy/src/main/java/com/studyontv/legacy/LegacyServiceStarter.java`
+- `app/native/legacy/src/main/java/com/learnontv/legacy/LegacyService.java`
+- `app/native/legacy/src/main/java/com/learnontv/legacy/LegacyGate.java`
+- `app/native/legacy/src/main/java/com/learnontv/legacy/LegacyPrefs.java`
+- `app/native/legacy/src/main/java/com/learnontv/legacy/LegacySettingsActivity.java`
+- `app/native/legacy/src/main/java/com/learnontv/legacy/LegacyActivity.java`
+- `app/native/legacy/src/main/java/com/learnontv/legacy/BootReceiver.java`
+- `app/native/legacy/src/main/java/com/learnontv/legacy/LegacyWatchdogReceiver.java`
+- `app/native/legacy/src/main/java/com/learnontv/legacy/LegacyServiceStarter.java`
 - `docs/platform-support.md`

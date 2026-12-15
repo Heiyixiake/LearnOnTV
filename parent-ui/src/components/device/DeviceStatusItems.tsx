@@ -38,9 +38,9 @@ export default function DeviceStatusItems({ sessionId, deviceData, onOpenKeepAli
   const debug = debugStatus(deviceData);
   const shell = getParentShell();
   const hasAdbBridge = !!shell?.openAdbFix;
-  const pkg = deviceData?.flavor === 'mobile' ? 'com.studyontv.mobile' : 'com.studyontv.tv';
+  const pkg = deviceData?.flavor === 'mobile' ? 'com.learnontv.mobile' : 'com.learnontv.tv';
   const ip = deviceData?.ip || t('device.t177');
-  const adbCmd = `adb connect ${ip}:5555\nadb shell dpm set-device-owner ${pkg}/com.studyontv.tv.UninstallGuard`;
+  const adbCmd = `adb connect ${ip}:5555\nadb shell dpm set-device-owner ${pkg}/com.learnontv.tv.UninstallGuard`;
 
   const enableGuard = useMutation({
     mutationFn: () => api('/api/device/uninstall-guard', 'PUT', {}),

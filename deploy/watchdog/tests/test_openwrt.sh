@@ -86,7 +86,7 @@ case $cmd in
                 exit "$(exit_from services-exit)"
                 ;;
             'settings get secure enabled_accessibility_services')
-                file_or a11y 'com.studyontv.tv/.WatchAccessibilityService'
+                file_or a11y 'com.learnontv.tv/.WatchAccessibilityService'
                 exit "$(exit_from a11y-exit)"
                 ;;
             'settings put '*)
@@ -95,7 +95,7 @@ case $cmd in
                 ;;
             'am start '*)
                 printf '%s\n' "$remote" >>"$DIR/am.log"
-                file_or start-output 'Starting: Intent { cmp=com.studyontv.tv/com.studyontv.tv.MainActivity }'
+                file_or start-output 'Starting: Intent { cmp=com.learnontv.tv/com.learnontv.tv.MainActivity }'
                 printf '\n'
                 exit "$(exit_from start-exit)"
                 ;;
@@ -164,10 +164,10 @@ state_healthy() {
     state_put power 'mWakefulness=Awake
 '
     state_put pidof '4242'
-    state_put services 'ServiceRecord{1a2b u0 com.studyontv.tv/.GateService}
+    state_put services 'ServiceRecord{1a2b u0 com.learnontv.tv/.GateService}
     isForeground=true
 '
-    state_put a11y 'com.studyontv.tv/com.studyontv.tv.WatchAccessibilityService
+    state_put a11y 'com.learnontv.tv/com.learnontv.tv.WatchAccessibilityService
 '
 }
 
@@ -175,7 +175,7 @@ run_watchdog() {
     mode=$1
     env \
         SOTV_SERIAL="${CASE_SERIAL-192.168.1.20:5555}" \
-        SOTV_PACKAGE="${CASE_PACKAGE-com.studyontv.tv}" \
+        SOTV_PACKAGE="${CASE_PACKAGE-com.learnontv.tv}" \
         SOTV_ADB="$BIN/adb" \
         SOTV_INTERVAL="${CASE_INTERVAL-30}" \
         SOTV_TIMEOUT="${CASE_TIMEOUT-10}" \
@@ -306,14 +306,14 @@ check_file_absent "$STATE/put.log" 'healthy: never writes settings'
 # ---------------------------------------------------------------------------
 begin_case
 state_healthy
-state_put services 'ServiceRecord{1a2b u0 com.studyontv.tv/.GateService}
+state_put services 'ServiceRecord{1a2b u0 com.learnontv.tv/.GateService}
     isForeground=false
 '
 run_watchdog ensure
 check_rc 0 'background service: exits 0 after requesting start'
 check_contains '"status":"recovery_requested"' 'background service: recovery requested'
 check_contains '"action":"start_application"' 'background service: action start_application'
-check_log_line "$STATE/am.log" 'am start -n com.studyontv.tv/com.studyontv.tv.MainActivity --ez watchdog_revive true' 1 \
+check_log_line "$STATE/am.log" 'am start -n com.learnontv.tv/com.learnontv.tv.MainActivity --ez watchdog_revive true' 1 \
     'background service: am start called once'
 
 # ---------------------------------------------------------------------------
@@ -328,7 +328,7 @@ check_rc 0 'missing process: exits 0 after requesting start'
 check_contains '"process":false' 'missing process: process false'
 check_contains '"status":"recovery_requested"' 'missing process: recovery requested'
 check_contains '"action":"start_application"' 'missing process: action start_application'
-check_log_line "$STATE/am.log" 'am start -n com.studyontv.tv/com.studyontv.tv.MainActivity --ez watchdog_revive true' 1 \
+check_log_line "$STATE/am.log" 'am start -n com.learnontv.tv/com.learnontv.tv.MainActivity --ez watchdog_revive true' 1 \
     'missing process: am start called once'
 
 # ---------------------------------------------------------------------------
@@ -343,7 +343,7 @@ check_rc 0 'repair null: exits 0'
 check_contains '"status":"recovery_requested"' 'repair null: recovery requested'
 check_contains '"action":"restore_accessibility"' 'repair null: action restore_accessibility'
 check_log_line "$STATE/put.log" \
-    "settings put secure enabled_accessibility_services 'com.studyontv.tv/com.studyontv.tv.WatchAccessibilityService'" 1 \
+    "settings put secure enabled_accessibility_services 'com.learnontv.tv/com.learnontv.tv.WatchAccessibilityService'" 1 \
     'repair null: writes only our component'
 check_log_absent_pattern "$STATE/put.log" 'null' 'repair null: null entry is dropped'
 check_log_line "$STATE/put.log" 'settings put secure accessibility_enabled 1' 1 \
@@ -360,7 +360,7 @@ CASE_REPAIR=1
 run_watchdog ensure
 check_rc 0 'repair other app: exits 0'
 check_log_line "$STATE/put.log" \
-    "settings put secure enabled_accessibility_services 'com.other.app/.OtherService:com.studyontv.tv/com.studyontv.tv.WatchAccessibilityService'" 1 \
+    "settings put secure enabled_accessibility_services 'com.other.app/.OtherService:com.learnontv.tv/com.learnontv.tv.WatchAccessibilityService'" 1 \
     'repair other app: preserves other component and appends ours'
 check_log_absent_pattern "$STATE/put.log" 'null' 'repair other app: null entry is dropped'
 check_log_line "$STATE/put.log" 'settings put secure accessibility_enabled 1' 1 \
@@ -371,7 +371,7 @@ check_log_line "$STATE/put.log" 'settings put secure accessibility_enabled 1' 1 
 # ---------------------------------------------------------------------------
 begin_case
 state_healthy
-state_put a11y 'com.studyontv.tv/.WatchAccessibilityService'
+state_put a11y 'com.learnontv.tv/.WatchAccessibilityService'
 CASE_REPAIR=1
 run_watchdog ensure
 check_rc 0 'abbreviated component: exits 0'
@@ -403,7 +403,7 @@ state_put start-output 'Error: Activity not started, unable to resolve Intent'
 run_watchdog ensure
 check_rc_nonzero 'am start error: exits non-zero'
 check_contains '"status":"start_rejected"' 'am start error: reports start_rejected'
-check_log_line "$STATE/am.log" 'am start -n com.studyontv.tv/com.studyontv.tv.MainActivity --ez watchdog_revive true' 1 \
+check_log_line "$STATE/am.log" 'am start -n com.learnontv.tv/com.learnontv.tv.MainActivity --ez watchdog_revive true' 1 \
     'am start error: am start was attempted once'
 
 # ---------------------------------------------------------------------------

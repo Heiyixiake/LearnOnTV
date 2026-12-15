@@ -31,7 +31,7 @@ export interface ParentShellBridge {
 }
 
 export function getParentShell(): ParentShellBridge | null {
-  const b = (window as unknown as { StudyOnTVParent?: ParentShellBridge }).StudyOnTVParent;
+  const b = (window as unknown as { LearnOnTVParent?: ParentShellBridge }).LearnOnTVParent;
   return b && typeof b.setNativeTopBarVisible === 'function' ? b : null;
 }
 

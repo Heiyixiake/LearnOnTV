@@ -6,7 +6,7 @@ services:
     restart: unless-stopped
     environment:
       SOTV_SERIAL: "${SOTV_SERIAL:?Set SOTV_SERIAL in .env}"
-      SOTV_PACKAGE: "${SOTV_PACKAGE:-com.studyontv.tv}"
+      SOTV_PACKAGE: "${SOTV_PACKAGE:-com.learnontv.tv}"
       SOTV_INTERVAL: "${SOTV_INTERVAL:-30}"
       SOTV_REPAIR_ACCESSIBILITY: "${SOTV_REPAIR_ACCESSIBILITY:-0}"
     volumes:

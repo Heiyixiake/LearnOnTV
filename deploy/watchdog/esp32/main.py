@@ -15,7 +15,7 @@ def run():
         config = json.load(file)
     with open("auth.json") as file:
         key = json.load(file)
-    package = config.get("package", "com.studyontv.tv")
+    package = config.get("package", "com.learnontv.tv")
     interval = int(config.get("interval", 30))
     max_output = int(config.get("max_output", DEFAULT_MAX_OUTPUT))
     if package not in PACKAGES or interval < 10 or interval > 3600 or not config.get("wifi_ssid"):

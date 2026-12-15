@@ -30,7 +30,7 @@ cloudflared 需要跑在家里一台常开的机器上（树莓派、NAS、软�
 cloudflared tunnel --url http://192.168.1.20:8099
 ```
 
-命令会输出一个 `https://xxxx.trycloudflare.com` 地址。这个地址就是 `STUDYONTV_URL`，**不要带结尾斜杠**。临时隧道重启后会换地址，适合先验证；长期使用建议在 Cloudflare 控制台建命名隧道并绑定自己的域名。
+命令会输出一个 `https://xxxx.trycloudflare.com` 地址。这个地址就是 `LEARNONTV_URL`，**不要带结尾斜杠**。临时隧道重启后会换地址，适合先验证；长期使用建议在 Cloudflare 控制台建命名隧道并绑定自己的域名。
 
 > 不要把 `8099` 直接映射到公网，也不要在路由器上做端口转发。
 
@@ -48,7 +48,7 @@ npx wrangler login
 npx wrangler deploy
 ```
 
-第一次部署会返回一个 `https://studyontv-telegram.<你的子域>.workers.dev` 地址，webhook 路径是 `/telegram`。
+第一次部署会返回一个 `https://learnontv-telegram.<你的子域>.workers.dev` 地址，webhook 路径是 `/telegram`。
 
 ### 写入变量
 
@@ -57,8 +57,8 @@ npx wrangler deploy
 ```bash
 npx wrangler secret put TELEGRAM_BOT_TOKEN
 npx wrangler secret put TELEGRAM_WEBHOOK_SECRET
-npx wrangler secret put STUDYONTV_URL
-npx wrangler secret put STUDYONTV_TOKEN
+npx wrangler secret put LEARNONTV_URL
+npx wrangler secret put LEARNONTV_TOKEN
 npx wrangler secret put ALLOWED_CHAT_IDS
 ```
 
@@ -66,8 +66,8 @@ npx wrangler secret put ALLOWED_CHAT_IDS
 |---|---|
 | `TELEGRAM_BOT_TOKEN` | BotFather 给的机器人令牌 |
 | `TELEGRAM_WEBHOOK_SECRET` | 自己随机生成的一串字符，例如 `openssl rand -hex 32` 的输出；同时要填进 `setWebhook` 的 `secret_token` |
-| `STUDYONTV_URL` | cloudflared 输出的 HTTPS 地址，例如 `https://xxxx.trycloudflare.com`，结尾不要加 `/` |
-| `STUDYONTV_TOKEN` | 家长面板生成的集成令牌，`sotv_` 开头 |
+| `LEARNONTV_URL` | cloudflared 输出的 HTTPS 地址，例如 `https://xxxx.trycloudflare.com`，结尾不要加 `/` |
+| `LEARNONTV_TOKEN` | 家长面板生成的集成令牌，`sotv_` 开头 |
 | `ALLOWED_CHAT_IDS` | 允许使用的 chat id，多个用逗号分隔，例如 `123456789,-1001234567890` |
 
 `wrangler secret put` 写入后立即对已部署的 Worker 生效，不需要重新部署；只有改了 `worker.js` 或 `wrangler.toml` 才需要再执行一次 `npx wrangler deploy`。
@@ -90,7 +90,7 @@ curl "https://api.telegram.org/bot<BOT_TOKEN>/getUpdates"
 curl -X POST "https://api.telegram.org/bot<BOT_TOKEN>/setWebhook" \
   -H "Content-Type: application/json" \
   -d '{
-    "url": "https://studyontv-telegram.<你的子域>.workers.dev/telegram",
+    "url": "https://learnontv-telegram.<你的子域>.workers.dev/telegram",
     "secret_token": "<WEBHOOK_SECRET>",
     "allowed_updates": ["message"]
   }'
@@ -129,10 +129,10 @@ curl "https://api.telegram.org/bot<BOT_TOKEN>/getWebhookInfo"
 
 | 提示 | 原因 |
 |---|---|
-| 集成令牌无效或已吊销 | `401`，令牌错了或被吊销，重新生成并更新 `STUDYONTV_TOKEN` |
+| 集成令牌无效或已吊销 | `401`，令牌错了或被吊销，重新生成并更新 `LEARNONTV_TOKEN` |
 | 集成令牌权限不足 | `403`，控制命令缺「控制」，或 `/status` 缺「只读」 |
 | 请求太频繁 | `429`，设备端限流 240 次/分钟 |
-| 连不上电视 | 隧道离线、`STUDYONTV_URL` 写错、电视 App 没在运行 |
+| 连不上电视 | 隧道离线、`LEARNONTV_URL` 写错、电视 App 没在运行 |
 | 连接电视超时 | Worker 等待设备超过 10 秒，通常是隧道或设备休眠 |
 
 ## 本地调试
@@ -142,8 +142,8 @@ curl "https://api.telegram.org/bot<BOT_TOKEN>/getWebhookInfo"
 ```dotenv
 TELEGRAM_BOT_TOKEN=...
 TELEGRAM_WEBHOOK_SECRET=test-secret
-STUDYONTV_URL=https://xxxx.trycloudflare.com
-STUDYONTV_TOKEN=sotv_xxxxxxxxxxxxxxxx
+LEARNONTV_URL=https://xxxx.trycloudflare.com
+LEARNONTV_TOKEN=sotv_xxxxxxxxxxxxxxxx
 ALLOWED_CHAT_IDS=123456789
 ```
 
@@ -165,7 +165,7 @@ curl -X POST "http://127.0.0.1:8787/telegram" \
 ## 风险与限制
 
 - **公网入口**：Worker 地址和临时隧道地址都是公网可访问的。Worker 会校验 `X-Telegram-Bot-Api-Secret-Token`，设备端还会校验 Bearer 令牌，但隧道本身仍暴露了电视的 8099。长期使用建议用 Cloudflare 命名隧道配合 Access 策略，或把隧道限制在可信网络。
-- **令牌等同权限**：控制令牌可以解锁和暂停设备，只保存在 Worker secret 里。怀疑泄露时，在家长面板点「吊销」后重新生成，并更新 `STUDYONTV_TOKEN`。
+- **令牌等同权限**：控制令牌可以解锁和暂停设备，只保存在 Worker secret 里。怀疑泄露时，在家长面板点「吊销」后重新生成，并更新 `LEARNONTV_TOKEN`。
 - **机器人令牌**：拿到 `TELEGRAM_BOT_TOKEN` 的人可以重新设置 webhook 并接管机器人，同样只能放进 Worker secret。`TELEGRAM_WEBHOOK_SECRET` 必须与 `setWebhook` 时一致，否则 Worker 会拒绝所有请求。
 - **限流**：设备端对集成令牌合计限流 240 次/分钟，Telegram 本身也有消息频率限制。这个 Worker 没有再额外限流，正常家庭使用远低于上限；不要把机器人公开给大群。
 - **明文与局域网**：电视到 cloudflared 这一段仍是明文 HTTP，只应在家庭局域网内使用。

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""StudyOnTV external ADB watchdog, using only Python's standard library.
+"""LearnOnTV external ADB watchdog, using only Python's standard library.
 
 status is read-only; ensure repairs once; watch repeats ensure. Requires an
 already authorized ADB connection. Does not enable ADB, reboot, force-stop apps,
@@ -21,8 +21,8 @@ import time
 from dataclasses import asdict, dataclass
 from typing import Callable
 
-PACKAGES = {"com.studyontv.tv", "com.studyontv.mobile", "com.studyontv.tv.debug", "com.studyontv.mobile.debug"}
-SERVICE = "com.studyontv.tv.WatchAccessibilityService"
+PACKAGES = {"com.learnontv.tv", "com.learnontv.mobile", "com.learnontv.tv.debug", "com.learnontv.mobile.debug"}
+SERVICE = "com.learnontv.tv.WatchAccessibilityService"
 
 
 class AdbError(RuntimeError):
@@ -71,7 +71,7 @@ class Watchdog:
     def __init__(self, serial: str, package: str, adb: str = "adb", timeout: float = 12,
                  runner: Callable[..., subprocess.CompletedProcess] = subprocess.run):
         if package not in PACKAGES:
-            raise ValueError("Only official StudyOnTV package names are supported")
+            raise ValueError("Only official LearnOnTV package names are supported")
         if not serial or serial.startswith("-") or not re.fullmatch(r"[A-Za-z0-9_.:\[\]-]+", serial):
             raise ValueError("Invalid ADB serial")
         self.serial, self.package, self.adb, self.timeout, self.runner = serial, package, adb, timeout, runner
@@ -111,7 +111,7 @@ class Watchdog:
         else:
             running = bool(re.fullmatch(r"\d+(?:\s+\d+)*", pid))
         services = self.adb_call("shell", "dumpsys", "activity", "services", self.package)
-        record = re.search(r"ServiceRecord\{[^\n]*" + re.escape(self.package) + r"/(?:\.GateService|com\.studyontv\.tv\.GateService)\b", services)
+        record = re.search(r"ServiceRecord\{[^\n]*" + re.escape(self.package) + r"/(?:\.GateService|com\.learnontv\.tv\.GateService)\b", services)
         service_block = ""
         if record:
             tail = services[record.end():]
@@ -144,7 +144,7 @@ class Watchdog:
             # 传 watchdog_revive=true，让新版 MainActivity 只拉起 GateService 并静默退回后台，不打断已解锁的观影（#207）
             response = self.adb_call(
                 "shell", "am", "start",
-                "-n", self.package + "/com.studyontv.tv.MainActivity",
+                "-n", self.package + "/com.learnontv.tv.MainActivity",
                 "--ez", "watchdog_revive", "true",
             )
             if re.search(r"(?:Error:|Permission Denial|Exception)", response, re.I):
@@ -159,7 +159,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["status", "ensure", "watch"])
     parser.add_argument("--serial", required=True, help="authorized ADB serial, e.g. 192.168.1.20:5555")
-    parser.add_argument("--package", default="com.studyontv.tv", choices=sorted(PACKAGES))
+    parser.add_argument("--package", default="com.learnontv.tv", choices=sorted(PACKAGES))
     parser.add_argument("--adb", default=shutil.which("adb") or "adb")
     parser.add_argument("--interval", type=int, default=30, help="watch interval in seconds, minimum 10")
     parser.add_argument("--log-file", help="optional rotating JSON log (1 MiB, two backups)")
@@ -183,7 +183,7 @@ def main(argv: list[str] | None = None) -> int:
         line = json.dumps(result, ensure_ascii=False)
         print(line, flush=True)
         if log_handler:
-            log_handler.emit(logging.LogRecord("studyontv.watchdog", logging.INFO, __file__, 0, line, (), None))
+            log_handler.emit(logging.LogRecord("learnontv.watchdog", logging.INFO, __file__, 0, line, (), None))
 
     try:
         while True:

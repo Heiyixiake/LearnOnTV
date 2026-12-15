@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  // 上游作者的第三方统计 ID（GA4 / Clarity）已移除：中文个人版默认关闭外部统计
+  // 第三方统计 ID（GA4 / Clarity）已移除：中文个人版默认关闭外部统计
   var CONFIG = {
     ga4Id: '',
     clarityId: '',

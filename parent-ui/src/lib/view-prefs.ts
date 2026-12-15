@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-const PREFIX = 'studyontv.view.';
+const PREFIX = 'learnontv.view.';
 
 /** 读取本地记住的视图偏好（筛选条件、页签等），数据缺失或异常时回落默认值。 */
 export function loadViewPref<T>(

@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { t } from '@/i18n';
 
 export function browserFileDropAvailable() {
-  return typeof window !== 'undefined' && 'ondrop' in window && !('StudyOnTVParent' in window);
+  return typeof window !== 'undefined' && 'ondrop' in window && !('LearnOnTVParent' in window);
 }
 
 export function singleFileDrop(onFile: (file: File) => void, disabled: boolean) {

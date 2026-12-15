@@ -10,7 +10,7 @@
 | 能力 | 结论 | 证据 |
 | --- | --- | --- |
 | ADB 握手 + RSA 签名认证（`ro.adb.secure=1`） | **通过** | adbd 回 `AUTH TOKEN(1)`，接受 256 字节 `AUTH SIGNATURE(2)` 后回 `CNXN`；未授权密钥永远拿不到 `CNXN` |
-| 单条 `shell:` 命令（`echo`/`getprop`） | **通过** | `echo studyontv-probe` 回 `studyontv-probe` |
+| 单条 `shell:` 命令（`echo`/`getprop`） | **通过** | `echo learnontv-probe` 回 `learnontv-probe` |
 | 同一连接上的第 2 条命令 | **失败（阻塞）** | `AdbError: ADB stream ID mismatch`，见缺陷 2 |
 | `dumpsys power`（策略第一条命令） | **失败（阻塞）** | 68–110 KB > `max_output=49152`，`AdbError: ADB output exceeded memory limit`，见缺陷 3 |
 | `provision.py` 生成板端 `auth.json` | **失败（阻塞）** | `Public/private ADB keys do not match`，见缺陷 1 |
@@ -25,18 +25,18 @@
 | 项 | 值 |
 | --- | --- |
 | 模拟器 | `C:\Users\zdy\AppData\Local\Android\Sdk\emulator\emulator.exe` |
-| AVD | `StudyOnTV_Tablet`（Android 16 / API 36，`sdk_gphone64_x86_64`） |
+| AVD | `LearnOnTV_Tablet`（Android 16 / API 36，`sdk_gphone64_x86_64`） |
 | 实例序列号 | `emulator-5556`（`ro.serialno=EMULATOR36X2X12X0`） |
-| 传统 TCP ADB 端口 | `127.0.0.1:5557`（控制台端口 5556；`emulator-5554/5555` 是另一台 `StudyOnTV_TV`） |
+| 传统 TCP ADB 端口 | `127.0.0.1:5557`（控制台端口 5556；`emulator-5554/5555` 是另一台 `LearnOnTV_TV`） |
 | `ro.adb.secure` | **1**（走 RSA 认证，不是 `0`） |
-| 被测 APK | `app/native/app/build/outputs/apk/mobile/debug/app-mobile-debug.apk`，包名 `com.studyontv.mobile.debug`（versionName 0.3.21） |
+| 被测 APK | `app/native/app/build/outputs/apk/mobile/debug/app-mobile-debug.apk`，包名 `com.learnontv.mobile.debug`（versionName 0.3.21） |
 | Python | 3.13（CPython，非 MicroPython） |
 | adb | `C:\Users\zdy\AppData\Local\Android\Sdk\platform-tools\adb.exe` |
 
 启动方式（本次实例由前序会话启动，参数一致）：
 
 ```sh
-emulator -avd StudyOnTV_Tablet -no-window -no-audio -no-snapshot -no-boot-anim &
+emulator -avd LearnOnTV_Tablet -no-window -no-audio -no-snapshot -no-boot-anim &
 adb -s emulator-5556 shell getprop sys.boot_completed   # 1
 netstat -ano | findstr 5557                              # 127.0.0.1:5557 LISTENING
 ```
@@ -50,7 +50,7 @@ cd deploy/watchdog/esp32/tests
 python run_emulator_check.py \
   --port 5557 --serial emulator-5556 \
   --adb "C:/Users/zdy/AppData/Local/Android/Sdk/platform-tools/adb.exe" \
-  --package com.studyontv.mobile.debug \
+  --package com.learnontv.mobile.debug \
   --apk ../../../../app/native/app/build/outputs/apk/mobile/debug/app-mobile-debug.apk \
   --auto-accept --json /tmp/esp32-emulator.json
 ```
@@ -72,7 +72,7 @@ python run_emulator_check.py \
 [PASS] connect: CNXN allowed by real adbd (CNXN(4096,7) AUTH(0,20) AUTH(0,256) CNXN(4096,415))
 [PASS] auth_signature: adbd sent AUTH TOKEN(1) and accepted AUTH SIGNATURE(2)
 [PASS] auth_negative_control: unrelated key was refused, never reached CNXN
-[PASS] shell_echo_as_shipped: first shell() returned 'studyontv-probe'
+[PASS] shell_echo_as_shipped: first shell() returned 'learnontv-probe'
 [FAIL] shell_second_command_as_shipped: AdbError: ADB stream ID mismatch
 [FAIL] shell_clse_frame_leak: adbd sends a second CLSE after the client's closing OKAY
 [FAIL] inspect_as_shipped: AdbError: ADB output exceeded memory limit
@@ -81,7 +81,7 @@ python run_emulator_check.py \
 [PASS] shell_getprop: ro.product.model='sdk_gphone64_x86_64'
 [PASS] shell_pidof / shell_activity_services / shell_settings_accessibility
 [PASS] install: Success
-[PASS] app_running: pidof com.studyontv.mobile.debug -> '3966'
+[PASS] app_running: pidof com.learnontv.mobile.debug -> '3966'
 [PASS] inspect_read_only: 1.2s status=diagnostic
        state={'awake': True, 'process': True, 'service': False, 'accessibility': False}
 [PASS] force_stop
@@ -114,19 +114,19 @@ python run_emulator_check.py \
 
 | 命令 | 结果 |
 | --- | --- |
-| `echo studyontv-probe` | `studyontv-probe\n` |
+| `echo learnontv-probe` | `learnontv-probe\n` |
 | `getprop ro.product.model` | `sdk_gphone64_x86_64` |
 | `dumpsys power` | **68 761 / 73 151 / 75 514 / 109 712 字节**（随系统状态变化），含 `mWakefulness=Awake` / `mWakefulness=Asleep` |
-| `pidof com.studyontv.mobile.debug` | `''`（未运行）/ `3966`、`4082`（运行中） |
-| `dumpsys activity services com.studyontv.mobile.debug` | 2.6–8.8 KB，含 `ServiceRecord{… com.studyontv.mobile.debug/com.studyontv.tv.GateService …}` 与 `isForeground=true` |
-| `settings get secure enabled_accessibility_services` | `null`（未开启）；`--check-accessibility-repair` 写入后为 `com.studyontv.mobile.debug/com.studyontv.tv.WatchAccessibilityService` |
+| `pidof com.learnontv.mobile.debug` | `''`（未运行）/ `3966`、`4082`（运行中） |
+| `dumpsys activity services com.learnontv.mobile.debug` | 2.6–8.8 KB，含 `ServiceRecord{… com.learnontv.mobile.debug/com.learnontv.tv.GateService …}` 与 `isForeground=true` |
+| `settings get secure enabled_accessibility_services` | `null`（未开启）；`--check-accessibility-repair` 写入后为 `com.learnontv.mobile.debug/com.learnontv.tv.WatchAccessibilityService` |
 
 参考：同一台设备上 `dumpsys activity services`（不带包名）**288 597 字节**，`ps` 38 582 字节。
 
 ### 策略（在 `CompatClient` 下，`watchdog_policy.py` 未改动）
 
-* `inspect(..., read_only=True)` → `status=diagnostic`，`state={'awake': True, 'process': True, 'service': True, 'accessibility': False}`，耗时 0.5–1.2 s，共 4 条命令（`dumpsys power`、`pidof`、`dumpsys activity services`、`settings get secure`）。`foreground_service()` 的解析逻辑（`ServiceRecord{` 切块 + `pkg/com.studyontv.tv.GateService` + `isForeground=true`）**在真实 dumpsys 文本上是对的**。
-* 反向验证：`am force-stop` 后 `inspect(repair_accessibility=False)` → `actions=['start_application']` 且真的执行了 `am start -n com.studyontv.mobile.debug/com.studyontv.tv.MainActivity`，`pidof` 从 `''` 变为 `4082`。
+* `inspect(..., read_only=True)` → `status=diagnostic`，`state={'awake': True, 'process': True, 'service': True, 'accessibility': False}`，耗时 0.5–1.2 s，共 4 条命令（`dumpsys power`、`pidof`、`dumpsys activity services`、`settings get secure`）。`foreground_service()` 的解析逻辑（`ServiceRecord{` 切块 + `pkg/com.learnontv.tv.GateService` + `isForeground=true`）**在真实 dumpsys 文本上是对的**。
+* 反向验证：`am force-stop` 后 `inspect(repair_accessibility=False)` → `actions=['start_application']` 且真的执行了 `am start -n com.learnontv.mobile.debug/com.learnontv.tv.MainActivity`，`pidof` 从 `''` 变为 `4082`。
 * 再调两次 → `status=healthy`，**没有**再发 `am start`，不会每轮打断用户。
 * 待机保护：`input keyevent 223`（`KEYCODE_SLEEP`）后 `dumpsys power` 变为 `mWakefulness=Asleep`，`inspect` 返回 `status=sleeping`、`actions=[]`，**没有** `am start`；`KEYCODE_WAKEUP` 后 `mWakefulness=Awake`。
 * 无障碍修复（可选开关）：`actions=['restore_accessibility', ...]`，`settings put secure` 成功且被 `settings get` 读回；测试后已恢复为 `null` / `accessibility_enabled=0`。
@@ -172,9 +172,9 @@ exit=2
 `adb_client.py:138-171`。逐帧复现（`run_emulator_check.py` 的 `shell_clse_frame_leak`）：
 
 ```
-> OPEN(1, "shell:echo studyontv-probe")
+> OPEN(1, "shell:echo learnontv-probe")
 < OKAY(24, 1)
-< WRTE(24, 1, 16) "studyontv-probe\n"
+< WRTE(24, 1, 16) "learnontv-probe\n"
 > OKAY(1, 24)          ← 客户端给最后一段输出回 ack
 < CLSE(24, 1)          ← adbd 关闭流
 > CLSE(1, 24)          ← 客户端回关
@@ -184,7 +184,7 @@ exit=2
 下次 `shell()` 先 `OPEN(local=2)`，然后读到的却是这条残留的 `CLSE`（`arg1=1`），命中 `if second != local: raise AdbError("ADB stream ID mismatch")`：
 
 ```
-[PASS] shell_echo_as_shipped: first shell() returned 'studyontv-probe'
+[PASS] shell_echo_as_shipped: first shell() returned 'learnontv-probe'
 [FAIL] shell_second_command_as_shipped: AdbError: ADB stream ID mismatch
 ```
 
@@ -226,7 +226,7 @@ exit=2
 * **其他厂商 `dumpsys` 变体**：`foreground_service()` 依赖 `ServiceRecord{` + `isForeground=true` 这两处文本；Android 8/9 时代的部分固件把前台标记写在别的行，未验证。
 * **`ro.adb.secure=0` 的电视**：本轮 `ro.adb.secure=1`，签名路径是真跑的；反过来"电视完全不认证"的场景没测。
 * **TLS 无线调试（`STLS`）**：客户端显式拒绝，未验证任何 Android 11+ 无线配对场景。
-* **其他包名/花括号内的路径**：只测了 `com.studyontv.mobile.debug` 一个包名、一个构建（versionName 0.3.21）。`com.studyontv.tv`/`.tv.debug` 的 `MainActivity`/`GateService` 类名一致（`namespace=com.studyontv.tv`），未逐个实测。
+* **其他包名/花括号内的路径**：只测了 `com.learnontv.mobile.debug` 一个包名、一个构建（versionName 0.3.21）。`com.learnontv.tv`/`.tv.debug` 的 `MainActivity`/`GateService` 类名一致（`namespace=com.learnontv.tv`），未逐个实测。
 * **长时间稳定性**：单轮 26 项检查，没跑"每 30 s 一轮、连跑数小时"，也没验证 adbd 主动断开、Wi-Fi 抖动、电视睡眠中被唤醒等长尾场景。
 * **签名算法**：只验证了 PKCS#1 v1.5 + SHA-1 这一条路径（adbd 目前唯一接受的）。
 
@@ -276,7 +276,7 @@ exit=2
 | 实例序列号 | **`emulator-5558`**（按要求未使用 `emulator-5554`） |
 | 传统 TCP ADB 端口 | `127.0.0.1:5559`（控制台端口 5558 + 1） |
 | `ro.adb.secure` | **1**（真跑 RSA 签名 + 首次授权弹窗） |
-| 被测 APK | 同上，`com.studyontv.mobile.debug` |
+| 被测 APK | 同上，`com.learnontv.mobile.debug` |
 | 密钥目录 | `%TEMP%\esp32-key-5558-final`（本轮为全新密钥，因此完整走了"弹窗 → 点允许 → 重连"流程） |
 
 ```sh
@@ -284,7 +284,7 @@ cd deploy/watchdog/esp32/tests
 python run_emulator_check.py --port 5559 --serial emulator-5558 \
   --adb "C:/Users/zdy/AppData/Local/Android/Sdk/platform-tools/adb.exe" \
   --key-dir "C:/Users/zdy/AppData/Local/Temp/esp32-key-5558-final" \
-  --package com.studyontv.mobile.debug \
+  --package com.learnontv.mobile.debug \
   --apk ../../../../app/native/app/build/outputs/apk/mobile/debug/app-mobile-debug.apk \
   --auto-accept
 ```
@@ -443,18 +443,18 @@ $ cd deploy/watchdog/esp32/tests && python run_emulator_check.py --port 5559 --s
 [PASS] auth_signature: adbd sent AUTH TOKEN(1) and accepted AUTH SIGNATURE(2) (256-byte RSA block)
 [PASS] provision_authorize_cli: exit=0 Authorized; the ESP32 can now use the same key (copy auth.json to the board).
 [PASS] auth_negative_control: unrelated key was refused, never reached CNXN (AdbAuthorizationError: TV has not authorized this device key; accept the debugging prompt on the TV (this cycle is skipped, the next cycle retries)); mapped to AdbAuthorizationError=True
-[PASS] shell_echo_as_shipped: first shell() returned 'studyontv-probe'
+[PASS] shell_echo_as_shipped: first shell() returned 'learnontv-probe'
 [PASS] shell_second_command_as_shipped: two shells on one connection worked
 [PASS] shell_clse_frame_leak: real adbd queued 1 extra frame(s) after the closing ack; the next shell() on the same connection returned 'after-leak'
 [PASS] inspect_as_shipped: inspect() succeeded on the unmodified client: status=recovery_requested
 [PASS] dumpsys_power_as_shipped: "dumpsys power | grep -m 4 -E 'mWakefulness=|DisplayPower: state=|mScreenOn='" -> 36 bytes (raw `dumpsys power` is 110209 bytes; default max_output=49152) 'mWakefulness=Awake'
 [PASS] dumpsys_power_wakefulness: 109915 bytes, 'mWakefulness=Awake'
 [PASS] shell_getprop: ro.product.model='sdk_gphone64_x86_64'
-[PASS] shell_pidof: pidof com.studyontv.mobile.debug -> ''
+[PASS] shell_pidof: pidof com.learnontv.mobile.debug -> ''
 [PASS] shell_activity_services: 66 bytes, GateService listed=False, isForeground=true present=False
 [PASS] shell_settings_accessibility: enabled_accessibility_services -> 'null'
 [PASS] install: Success
-[PASS] app_running: pidof com.studyontv.mobile.debug -> '6055'
+[PASS] app_running: pidof com.learnontv.mobile.debug -> '6055'
 [PASS] inspect_read_only: 1.5s status=diagnostic state={'awake': True, 'process': True, 'service': False, 'accessibility': False}
 [PASS] force_stop: pidof after am force-stop -> ''
 [PASS] recovery_start_application: actions=['start_application'] am_start=True pid='6206'

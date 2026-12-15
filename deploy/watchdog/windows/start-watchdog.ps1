@@ -2,8 +2,8 @@
 param(
     [Parameter(Mandatory = $true)]
     [ValidatePattern('^[A-Za-z0-9_.:\[\]-]+$')][string]$Serial,
-    [ValidateSet('com.studyontv.tv','com.studyontv.mobile','com.studyontv.tv.debug','com.studyontv.mobile.debug')]
-    [string]$Package = 'com.studyontv.tv',
+    [ValidateSet('com.learnontv.tv','com.learnontv.mobile','com.learnontv.tv.debug','com.learnontv.mobile.debug')]
+    [string]$Package = 'com.learnontv.tv',
     [ValidateRange(10,3600)][int]$Interval = 30,
     [string]$AdbPath = 'adb',
     [string]$PythonPath = 'python',

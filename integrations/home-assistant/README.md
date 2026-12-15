@@ -1,4 +1,4 @@
-# StudyOnTV for Home Assistant
+# LearnOnTV for Home Assistant
 
 把「LearnOnTV」电视端的学习状态与远程控制接进 Home Assistant。这个自定义集成（custom integration）通过设备自带的局域网 HTTP 接口轮询数据做面板展示和周报统计，并提供常用快捷控制按钮（调用 `POST /api/remote`）。
 
@@ -23,12 +23,12 @@
 ### 方式一：手动复制（推荐）
 
 1. 找到 Home Assistant 配置目录。HA OS / Supervisor 是 `/config`，容器安装通常是映射到容器内的 `/config` 目录；该目录里应有 `configuration.yaml`；
-2. 把本目录下的 `custom_components/studyontv` 整个文件夹复制过去，最终结构为：
+2. 把本目录下的 `custom_components/learnontv` 整个文件夹复制过去，最终结构为：
 
    ```
    <config>/
    └── custom_components/
-       └── studyontv/
+       └── learnontv/
            ├── __init__.py
            ├── binary_sensor.py
            ├── button.py
@@ -43,7 +43,7 @@
    ```
 
 3. 重启 Home Assistant；
-4. 打开 **设置 → 设备与服务 → 添加集成**，搜索 **StudyOnTV**；
+4. 打开 **设置 → 设备与服务 → 添加集成**，搜索 **LearnOnTV**；
 5. 填写主机、端口和令牌，提交。
 
 ### 方式二：HACS（拆成独立仓库）
@@ -54,13 +54,13 @@ HACS 只从仓库根目录的 `custom_components/` 安装集成。本仓库把�
 2. 或者从主仓库拆出该目录：
 
    ```bash
-   git subtree split --prefix=integrations/home-assistant -b studyontv-ha
-   git push https://github.com/<your-github-user>/studyontv-ha.git studyontv-ha:main
+   git subtree split --prefix=integrations/home-assistant -b learnontv-ha
+   git push https://github.com/<your-github-user>/learnontv-ha.git learnontv-ha:main
    ```
 
 3. 在 HACS 中打开 **集成** 页面，右上角三点 → **自定义仓库**，填入该仓库 URL，类别选 **Integration**；
-4. 搜索 **StudyOnTV** 并下载，然后重启 Home Assistant；
-5. 再到 **设置 → 设备与服务 → 添加集成 → StudyOnTV** 完成配置。
+4. 搜索 **LearnOnTV** 并下载，然后重启 Home Assistant；
+5. 再到 **设置 → 设备与服务 → 添加集成 → LearnOnTV** 完成配置。
 
 `hacs.json` 已声明最低 Home Assistant 版本为 2024.11.0。
 
@@ -89,7 +89,7 @@ HACS 只从仓库根目录的 `custom_components/` 安装集成。本仓库把�
 
 ## 四、实体
 
-实体 ID 会根据设备名自动生成，实际值可能不同；在 **开发者工具 → 状态** 里搜索 `studyontv` 即可找到。下面是实体名称与数据来源的对应关系。
+实体 ID 会根据设备名自动生成，实际值可能不同；在 **开发者工具 → 状态** 里搜索 `learnontv` 即可找到。下面是实体名称与数据来源的对应关系。
 
 | 实体名称 | API 字段 | 说明 |
 |---|---|---|
@@ -170,7 +170,7 @@ HACS 只从仓库根目录的 `custom_components/` 安装集成。本仓库把�
 
 - 首次添加时如果连不上，HA 会重试，日志里会出现 `ConfigEntryNotReady`；
 - 添加成功后掉线，协调器会保留旧数据并把「设备在线」置为 `off`，其它实体按 HA 规则变为 `unavailable`；
-- 检查 **设置 → 系统 → 日志**，搜索 `studyontv` 或 `StudyOnTV`。
+- 检查 **设置 → 系统 → 日志**，搜索 `learnontv` 或 `LearnOnTV`。
 
 ### 下次可用时间显示 unknown
 
@@ -182,8 +182,8 @@ HACS 只从仓库根目录的 `custom_components/` 安装集成。本仓库把�
 
 ## 七、移除
 
-1. 在 HA 中删除 StudyOnTV 集成；
-2. 删除 `<config>/custom_components/studyontv` 文件夹并重启 HA；
+1. 在 HA 中删除 LearnOnTV 集成；
+2. 删除 `<config>/custom_components/learnontv` 文件夹并重启 HA；
 3. 在设备端「家庭自动化」里点「吊销」，让令牌立即失效。
 
 ## 文件结构
@@ -191,7 +191,7 @@ HACS 只从仓库根目录的 `custom_components/` 安装集成。本仓库把�
 ```
 integrations/home-assistant/
 ├── custom_components/
-│   └── studyontv/
+│   └── learnontv/
 │       ├── __init__.py
 │       ├── binary_sensor.py
 │       ├── button.py

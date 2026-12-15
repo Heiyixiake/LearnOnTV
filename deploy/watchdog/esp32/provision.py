@@ -147,7 +147,7 @@ def main(argv=None):
         client = AdbClient(host, int(port), key, timeout=60, authorize_wait=args.authorize_wait)
         try:
             client.connect()
-            if "studyontv-paired" not in client.shell("echo studyontv-paired"):
+            if "learnontv-paired" not in client.shell("echo learnontv-paired"):
                 raise RuntimeError("Unexpected authorization probe response")
         except AdbAuthorizationError as error:
             print("Authorization is still pending:", error, file=sys.stderr)

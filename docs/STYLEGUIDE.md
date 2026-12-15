@@ -1,6 +1,6 @@
-# StudyOnTV UI 设计规范（Style Guide）
+# LearnOnTV UI 设计规范（Style Guide）
 
-> 围绕 StudyOnTV 的三大界面（`parent-ui/` 家长面板、`app/web/` TV/平板学习页、`app/native/parent/` 原生家长端 App）定制。
+> 围绕 LearnOnTV 的三大界面（`parent-ui/` 家长面板、`app/web/` TV/平板学习页、`app/native/parent/` 原生家长端 App）定制。
 > 视觉 Token 数值的唯一真相源在 [`parent-ui/src/theme.css`](../parent-ui/src/theme.css)；本文档约定**角色与规则**，不重复抄录具体色值。
 
 ## 核心气质：单色克制，清晰可读

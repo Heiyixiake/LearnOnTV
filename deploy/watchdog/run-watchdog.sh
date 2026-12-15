@@ -6,7 +6,7 @@ PROJECT_DIR=$(CDPATH= cd -- "$SCRIPT_DIR/../.." && pwd)
 : "${SOTV_SERIAL:?Set SOTV_SERIAL to an already authorized ADB device}"
 set -- "$PROJECT_DIR/scripts/device-watchdog.py" watch \
     --serial "$SOTV_SERIAL" \
-    --package "${SOTV_PACKAGE:-com.studyontv.tv}" \
+    --package "${SOTV_PACKAGE:-com.learnontv.tv}" \
     --interval "${SOTV_INTERVAL:-30}" \
     --adb "${SOTV_ADB:-adb}"
 if [ -n "${SOTV_LOG_FILE:-}" ]; then set -- "$@" --log-file "$SOTV_LOG_FILE"; fi

@@ -29,11 +29,11 @@
 
 | 字段 | 值 |
 |---|---|
-| Name | `StudyOnTV 集成令牌`（名字随意） |
+| Name | `LearnOnTV 集成令牌`（名字随意） |
 | Header Name | `Authorization` |
 | Header Value | `Bearer sotv_xxxxxxxxxxxxxxxx` |
 
-注意 `Bearer` 和令牌之间有一个空格，`Bearer` 大小写敏感。工作流里引用的是名为「StudyOnTV 集成令牌」的凭据，导入后如果显示红色「Credential not found」，点开节点重新选择刚创建的凭据即可。
+注意 `Bearer` 和令牌之间有一个空格，`Bearer` 大小写敏感。工作流里引用的是名为「LearnOnTV 集成令牌」的凭据，导入后如果显示红色「Credential not found」，点开节点重新选择刚创建的凭据即可。
 
 只使用家长面板生成的 **集成令牌**，不要把管理密码写进 n8n 凭据：
 

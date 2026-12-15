@@ -2,7 +2,7 @@
 
 **结论：本版不做。** 若后续要用一条"系统主动 bind"的通道，优先评估 **通知监听心跳 + 诊断**，而不是 SyncAdapter；且必须默认关闭、需家长显式授权、不读取任何通知内容。
 
-本文只做分析与决策建议，不含实现代码。信息来源：`gh issue view 111 --repo chadyi/StudyOnTV --comments`（@cx5311 的方案与参考补丁）、`docs/keepalive-analysis.md` 的 A/B/G 节、当前工作区的 `GateService.kt` / `Watchdog.kt` / `BootReceiver.kt` / `AndroidManifest.xml`。**本轮未编译、未安装、未连接任何设备**；凡涉及固件行为与 AOSP 内部校验点的结论都标为**未验证**，与 `keepalive-analysis.md` 的标注口径一致。
+本文只做分析与决策建议，不含实现代码。信息来源：`gh issue view 111 --repo Heiyixiake/LearnOnTV --comments`（@cx5311 的方案与参考补丁）、`docs/keepalive-analysis.md` 的 A/B/G 节、当前工作区的 `GateService.kt` / `Watchdog.kt` / `BootReceiver.kt` / `AndroidManifest.xml`。**本轮未编译、未安装、未连接任何设备**；凡涉及固件行为与 AOSP 内部校验点的结论都标为**未验证**，与 `keepalive-analysis.md` 的标注口径一致。
 
 ---
 
@@ -13,7 +13,7 @@
 | 文件 | 作用 |
 | --- | --- |
 | `GuardSync.kt`（新增） | `GuardSync.ensure()` 注册本地账户 + 打开 `settings` authority 的可同步/自动同步；`GuardSync.heal()` 用 `WRITE_SECURE_SETTINGS` 把无障碍服务串补回、并拉起 `GateService`；`GuardSyncService`（`AbstractThreadedSyncAdapter`）在 `onPerformSync` 里调 `ensure + heal`；`GuardAccountService`（`AbstractAccountAuthenticator`，全部方法返回 `null`） |
-| `res/xml/guard_account.xml` | `accountType=com.studyontv.tv`，账户名 `StudyOnTV` |
+| `res/xml/guard_account.xml` | `accountType=com.learnontv.tv`，账户名 `LearnOnTV` |
 | `res/xml/guard_sync.xml` | `contentAuthority="settings"`、`isAlwaysSyncable`、`userVisible=false`、不支持的 `supportsUploading=false` |
 | `AndroidManifest.xml` | 声明 `WRITE_SECURE_SETTINGS`（`tools:ignore="ProtectedPermissions"`）+ 注册两个服务 |
 | `BootReceiver.kt` | 开机 / `MY_PACKAGE_REPLACED` / `SCREEN_ON` / `CONNECTIVITY_CHANGE` / `REVIVE_ACTION` 路径插入 `ensure + heal` |
@@ -85,7 +85,7 @@
 2. **`heal()` 只写 `ENABLED_ACCESSIBILITY_SERVICES`，没写 `ACCESSIBILITY_ENABLED=1`**。若固件把开关本身置 0，补回服务串是无效的（读侧要求两者同时成立）。
 3. **读-改-写竞态**：`heal()` 先 `getString` 再 `putString` 整串覆盖。若同一时刻另一个守护应用（或系统本身）也在写这一行，会互相覆盖——补丁注释里的"只追加自己的段"只在"没有并发写者"时成立。
 4. **同步触发条件依赖厂商实现**：settings 写入是否以 `syncToNetwork=true` 通知变更、`SettingsProvider` 是否参与该路径，是"约 30 秒内触发"成立的前提；这条前提没有文档保证。
-5. **账户列表污染**：`Account("StudyOnTV", ...)` 会出现在系统"账户"里（多数电视该入口被裁剪，反而更难排查）；家长看到"LearnOnTV"账户容易当成可疑行为。
+5. **账户列表污染**：`Account("LearnOnTV", ...)` 会出现在系统"账户"里（多数电视该入口被裁剪，反而更难排查）；家长看到"LearnOnTV"账户容易当成可疑行为。
 6. **`WRITE_SECURE_SETTINGS` 是整机级权限**：能改的是 `Settings.Secure` 全局表，`heal()` 每次启动都读写它。这与 `keepalive-analysis.md` F3 的立场（"不自动改固件整机开关，只在诊断页给命令让家长自行决定"）直接冲突，需要在产品层面先统一口径。
 
 ---
@@ -108,7 +108,7 @@
 
 ---
 
-## 4. 对 StudyOnTV 的建议
+## 4. 对 LearnOnTV 的建议
 
 ### 4.1 这一版不做（已定）
 
@@ -141,13 +141,13 @@
 
 | # | 验证项 | 命令 / 观察点 | 判据 | 需要的设备 |
 | --- | --- | --- | --- | --- |
-| V1 | stopped 包是否还会被同步调起（**决定性**） | `adb shell am force-stop com.studyontv.tv` → `adb shell settings put system test_probe 1` → `adb shell dumpsys account \| grep -i studyontv`、`adb logcat -s StudyOnTV-Guard SyncManager SyncJobService` | force-stop 后 5 分钟内是否出现过 `onPerformSync` | 小米 / 海信 / TCL / 创维 各一台 |
+| V1 | stopped 包是否还会被同步调起（**决定性**） | `adb shell am force-stop com.learnontv.tv` → `adb shell settings put system test_probe 1` → `adb shell dumpsys account \| grep -i learnontv`、`adb logcat -s LearnOnTV-Guard SyncManager SyncJobService` | force-stop 后 5 分钟内是否出现过 `onPerformSync` | 小米 / 海信 / TCL / 创维 各一台 |
 | V2 | settings 写入是否以 `syncToNetwork` 触发同步 | `logcat` 抓 `SyncManager` 的调度日志，对比"写 `Settings.System`"与"写自己 authority" | 是否约 30s 内出现调度 | 同上（至少 1 台 Android 12+） |
 | V3 | 系统"自动同步"总开关状态 | `adb shell dumpsys content \| grep -i "master sync"` / `settings get content_master_sync_automatically` | 关闭时 SyncAdapter 是否完全失效 | 电视默认状态即需记录 |
 | V4 | 固件摘无障碍时到底写了什么 | 触发厂商清理/休眠前后 `settings get secure enabled_accessibility_services` + `accessibility_enabled` | 是否真的只改前者（决定 `heal()` 是否要补 `ACCESSIBILITY_ENABLED`） | 小米（#73）、当贝（#77） |
 | V5 | 服务声明最小可用集合 | 改成 `exported="true"` + `BIND_SYNC_ADAPTER` 与补丁写法各测一次 | 哪种 `dumpsys` 里 `SyncAdapterBindService` 真的被 bind | 1 台即可 |
 | V6 | 账户条目对家长/孩子的观感 | 设置 → 账户 / `dumpsys account` | 是否出现"LearnOnTV"账户、能否被误删 | 小屏电视 UI |
-| V7 | NLS 对照实验（建议同轮做） | `adb shell cmd notification allow_listener com.studyontv.tv/.XxxListener` → `dumpsys notification \| grep -i listener` → 杀进程 / 强停 | "杀进程"后是否 rebind、"强停"后是否 rebind | 同上；重点看电视是否裁剪"通知使用权"入口 |
+| V7 | NLS 对照实验（建议同轮做） | `adb shell cmd notification allow_listener com.learnontv.tv/.XxxListener` → `dumpsys notification \| grep -i listener` → 杀进程 / 强停 | "杀进程"后是否 rebind、"强停"后是否 rebind | 同上；重点看电视是否裁剪"通知使用权"入口 |
 | V8 | 功耗与唤醒副作用 | 8 小时 `dumpsys batterystats` 前后对比 | 新增唤醒次数、是否影响待机 | 1 台 |
 
 **工作量（粗估，不含真机排队时间）**

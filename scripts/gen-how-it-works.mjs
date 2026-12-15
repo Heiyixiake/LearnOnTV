@@ -154,7 +154,7 @@ const loopToX = left + 1 * (cardW + gap) + cardW / 2;
 const loopY = cardY + cardH + 64;
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img"
-     aria-label="StudyOnTV 工作流程：家长在手机端设定题目范围与观看时长，孩子在电视上完成学习任务后解锁观看时长，时间用完自动锁定">
+     aria-label="LearnOnTV 工作流程：家长在手机端设定题目范围与观看时长，孩子在电视上完成学习任务后解锁观看时长，时间用完自动锁定">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0B0B0D"/>

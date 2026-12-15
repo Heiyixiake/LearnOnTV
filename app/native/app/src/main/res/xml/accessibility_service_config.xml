@@ -10,4 +10,4 @@
     android:canRetrieveWindowContent="true"
     android:description="@string/accessibility_desc"
     android:notificationTimeout="100"
-    android:settingsActivity="com.studyontv.tv.OnboardingActivity" />
+    android:settingsActivity="com.learnontv.tv.OnboardingActivity" />

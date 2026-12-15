@@ -1,6 +1,6 @@
 # GitHub issue 排查记录
 
-本轮读取 `chadyi/StudyOnTV` 的 57 条开放 issue 及评论，对照当前工作区代码排查。下表是本地修改状态，不代表上游已合并或 issue 已关闭。相同根因的报告合并处理；厂商行为需要对应真机验证。
+本轮读取 `Heiyixiake/LearnOnTV` 的 57 条开放 issue 及评论，对照当前工作区代码排查。下表是本地修改状态，不代表上游已合并或 issue 已关闭。相同根因的报告合并处理；厂商行为需要对应真机验证。
 
 ## 本轮修改
 
@@ -116,7 +116,7 @@
 gradle -p app/native :app:assembleTvDebug :app:assembleTvDebugAndroidTest
 adb install -r app/native/app/build/outputs/apk/tv/debug/app-tv-debug.apk
 adb install -r app/native/app/build/outputs/apk/androidTest/tv/debug/app-tv-debug-androidTest.apk
-adb shell am instrument -w com.studyontv.tv.debug.test/com.studyontv.tv.RegressionInstrumentation
+adb shell am instrument -w com.learnontv.tv.debug.test/com.learnontv.tv.RegressionInstrumentation
 ```
 
 回归覆盖：免费额度即时差额调整、重复保存、无效配置、每日上限、可用时段、跨天；100 次单选/多选答案映射及不改变判断题；清空题库包含暂停题及复习进度。已在本地 Android TV 模拟器执行通过。模拟器不能替代小米/当贝/海信的厂商固件实测。

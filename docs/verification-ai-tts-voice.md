@@ -7,9 +7,9 @@
 
 | 项 | 值 |
 | --- | --- |
-| AVD | `Medium_Phone_API_36.1`，序列号 `emulator-5558`（`emulator-5556` = StudyOnTV_Tablet，`emulator-5554` = StudyOnTV_TV，本次未使用） |
+| AVD | `Medium_Phone_API_36.1`，序列号 `emulator-5558`（`emulator-5556` = LearnOnTV_Tablet，`emulator-5554` = LearnOnTV_TV，本次未使用） |
 | 系统 | Android 16 / SDK 36，`sdk_gphone64_x86_64`，设备内网 IP `10.0.2.16` |
-| 被测 APK | `app/native/app/build/outputs/apk/mobile/debug/app-mobile-debug.apk`，`ls -l` 时间 **2026-11-09 21:27**，`versionName=0.3.21` / `versionCode=26`，包名 `com.studyontv.mobile.debug` |
+| 被测 APK | `app/native/app/build/outputs/apk/mobile/debug/app-mobile-debug.apk`，`ls -l` 时间 **2026-11-09 21:27**，`versionName=0.3.21` / `versionCode=26`，包名 `com.learnontv.mobile.debug` |
 | 仓库状态 | HEAD `1e902da`（2026-11-07），工作区有大量未提交改动（其他子 Agent 正在改 `LearningEngine.kt`、`app.js` 等）。**本报告的“设备端”结论来自上述 APK；“面板前端”结论同时给出了两套实现：APK 内置的 `/admin` 包 与 当前源码 `npm run dev`** |
 | mock AI 服务 | 宿主机 `0.0.0.0:18080`（`scripts/mock-openai-server.py`，本次新建/扩充，见 §1.2） |
 | 设备 API 访问 | `adb forward tcp:18099 tcp:8099`（设备 `LanServer` 默认端口 8099），宿主机用 `X-Admin-Key: <管理密码>` 调用 |
@@ -21,10 +21,10 @@
 
 ```bash
 adb -s emulator-5558 install -r -d app/native/app/build/outputs/apk/mobile/debug/app-mobile-debug.apk   # Success
-adb -s emulator-5558 shell am start -n com.studyontv.mobile.debug/com.studyontv.tv.MainActivity
+adb -s emulator-5558 shell am start -n com.learnontv.mobile.debug/com.learnontv.tv.MainActivity
 adb -s emulator-5558 forward tcp:18099 tcp:8099
 curl -s http://127.0.0.1:18099/api/hello
-# {"app":"StudyOnTV","version":"0.3.21","name":"sdk_gphone64_x86_64","ip":"10.0.2.16","port":8099,"questions":4,"needsToken":true,"passwordRequired":true}
+# {"app":"LearnOnTV","version":"0.3.21","name":"sdk_gphone64_x86_64","ip":"10.0.2.16","port":8099,"questions":4,"needsToken":true,"passwordRequired":true}
 curl -s -X POST http://127.0.0.1:18099/api/auth -H "Content-Type: application/json" -d '{"passphrase":"verify123"}'
 # {"token":"...","expiresIn":43200}
 ```
@@ -79,10 +79,10 @@ curl -s -X POST .../api/grading/models -d '{"endpoint":"http://10.0.2.2:18080/v1
 mock 侧收到的请求（`GET /__requests`）：
 
 ```
-POST /v1/chat/completions  auth=Bearer test-key  user_agent=StudyOnTV  model=mock-model  response_format={"type":"json_object"}
+POST /v1/chat/completions  auth=Bearer test-key  user_agent=LearnOnTV  model=mock-model  response_format={"type":"json_object"}
 messages=[{"role":"system","content":"只返回 JSON：{\"score\":数字,\"feedback\":\"中文\"}"},
           {"role":"user","content":"题目：1+1=？ 参考答案：2。学生答案：2。请评分。"}]
-GET  /v1/models            auth=Bearer test-key  user_agent=StudyOnTV
+GET  /v1/models            auth=Bearer test-key  user_agent=LearnOnTV
 ```
 
 **c) 慢响应 12 秒（正是旧前端 10s 超时会被打爆的场景）**
@@ -266,7 +266,7 @@ PUT /api/speech {"mode":"azure","autoRead":false,"azureKey":"fake-key-123","azur
 ```
 I GoogleTTSServiceImpl: Synthesis request for locale zho-CHN and name zh-CN-language   ← 约 1.5~2s 后系统语音接管
 D AudioTrack: stop(30): called with 53010 frames delivered
-adb shell pidof com.studyontv.mobile.debug → 6391（进程仍在）
+adb shell pidof com.learnontv.mobile.debug → 6391（进程仍在）
 ```
 
 → Azure 请求失败（401）→ `require(code in 200..299)` 抛异常 → `catch` → `systemRead(...)`，与代码审查一致；**无崩溃、无弹窗**。另注：`mode=system, autoRead=false` 时同一次调用只产生 **1 次** synthesis（确认没有重复朗读）。
@@ -364,7 +364,7 @@ adb -s emulator-5558 shell "settings get secure tts_default_synth"   # null（�
 SOTVNative.answerVoice('', '1+1=？', 'zh-CN')
 ```
 ```
-I ActivityTaskManager: START u0 {cmp=com.studyontv.mobile.debug/com.studyontv.tv.AnswerInputActivity (has extras)}
+I ActivityTaskManager: START u0 {cmp=com.learnontv.mobile.debug/com.learnontv.tv.AnswerInputActivity (has extras)}
 I ActivityTaskManager: START u0 {act=android.speech.action.RECOGNIZE_SPEECH ... cmp=com.google.android.tts/...GoogleTTSActivity (has extras)}
 topResumedActivity=com.google.android.tts/...GoogleTTSActivity
 ```

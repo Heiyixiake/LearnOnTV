@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "StudyOnTV"
+rootProject.name = "LearnOnTV"
 include(":app", ":legacy", ":parent")

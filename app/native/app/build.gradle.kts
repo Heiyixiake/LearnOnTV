@@ -11,14 +11,14 @@ val localProps = Properties().also { props ->
 }
 
 android {
-    namespace = "com.studyontv.tv"
+    namespace = "com.learnontv.tv"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.studyontv.tv"
+        applicationId = "com.learnontv.tv"
         minSdk = 21          // Android 5.0
         targetSdk = 34
-        testInstrumentationRunner = "com.studyontv.tv.RegressionInstrumentation"
+        testInstrumentationRunner = "com.learnontv.tv.RegressionInstrumentation"
         versionCode = 77
         versionName = "0.6.9"
         // 带电视桌面的包在 desktop 这个 buildType 里改成 true
@@ -41,11 +41,11 @@ android {
     productFlavors {
         create("tv") {
             dimension = "device"
-            applicationId = "com.studyontv.tv"
+            applicationId = "com.learnontv.tv"
         }
         create("mobile") {
             dimension = "device"
-            applicationId = "com.studyontv.mobile"
+            applicationId = "com.learnontv.mobile"
         }
     }
 
@@ -66,7 +66,7 @@ android {
             isMinifyEnabled = false
             // 注意：不要加 applicationIdSuffix = ".debug"。
             // CI 发布到 build-latest 的三端 APK 都是 debug 构建，家长端无线 ADB 授权
-            // 与面板里写死的包名（com.studyontv.tv / com.studyontv.mobile）必须与安装包一致。
+            // 与面板里写死的包名（com.learnontv.tv / com.learnontv.mobile）必须与安装包一致。
             // 配置了固定签名证书（local.properties / CI Secrets）时 debug 也用它签名，
             // 保证每次构建签名一致，新包可以直接覆盖安装和在线更新。
             val cfg = signingConfigs.getByName("release")
@@ -84,7 +84,7 @@ android {
             initWith(getByName("release"))
             matchingFallbacks += listOf("release")
             // 内测包：版本号和图标名都带标记，家长一眼能和默认包区分；
-            // 版本号带 -beta 后，蒲公英上的正式版也不会把内测包判成「有新版本」
+            // 版本号带 -beta 后，正式版也不会把内测包判成「有新版本」
             versionNameSuffix = "-beta"
             buildConfigField("boolean", "DESKTOP", "true")
         }
@@ -114,8 +114,6 @@ android {
 }
 
 dependencies {
-    // Bugly 崩溃上报（用户同意后才初始化，见 BuglyInit.kt）
-    implementation(files("libs/bugly-crashreport.aar"))
     testImplementation("junit:junit:4.13.2")
 }
 

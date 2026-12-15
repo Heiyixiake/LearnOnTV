@@ -20,7 +20,7 @@ __pycache__/
 /app/native/app/src/main/assets/web/
 /app/native/app/src/main/assets/admin/
 /app/native/app/src/main/assets/questions.json
-StudyOnTV-*.apk
+LearnOnTV-*.apk
 *.idsig
 *.jks
 

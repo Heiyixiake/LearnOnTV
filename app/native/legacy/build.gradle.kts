@@ -1,10 +1,10 @@
 plugins { id("com.android.application") }
 
 android {
-    namespace = "com.studyontv.legacy"
+    namespace = "com.learnontv.legacy"
     compileSdk = 36
     defaultConfig {
-        applicationId = "com.studyontv.legacy"
+        applicationId = "com.learnontv.legacy"
         minSdk = 14
         targetSdk = 34
         versionCode = 2

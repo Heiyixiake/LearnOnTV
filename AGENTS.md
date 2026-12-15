@@ -20,9 +20,9 @@
   ```
 - **真机 / 模拟器专项仪器回归**（修改 `LearningEngine`、`LocalStore`、`GateService`、`TimePolicy` 等管控主链路时按需挑项跑，均使用独立临时库，不污染家庭数据）：
   ```bash
-  adb shell am instrument -w -e remoteOverride 1 com.studyontv.tv.debug.test/com.studyontv.tv.RegressionInstrumentation
-  adb shell am instrument -w -e clockQuota 1     com.studyontv.tv.debug.test/com.studyontv.tv.RegressionInstrumentation
-  adb shell am instrument -w -e st60x 1          com.studyontv.tv.debug.test/com.studyontv.tv.RegressionInstrumentation
+  adb shell am instrument -w -e remoteOverride 1 com.learnontv.tv.debug.test/com.learnontv.tv.RegressionInstrumentation
+  adb shell am instrument -w -e clockQuota 1     com.learnontv.tv.debug.test/com.learnontv.tv.RegressionInstrumentation
+  adb shell am instrument -w -e st60x 1          com.learnontv.tv.debug.test/com.learnontv.tv.RegressionInstrumentation
   ```
 - 检查已通过且代码未再改动时，不要重复空跑；绝不提交构建产物（`admin/`、`app/native/app/src/main/assets/`、`*.apk`、`local.properties`）。
 
@@ -48,7 +48,7 @@
 - **先复用再新建**：在已有抽象上扩展，不要平行造第二套逻辑。
 - **注释写「为什么」不写「做了什么」**：代码本身清楚时不要写废话注释；文档、注释与提交信息统一中文，面向家长的文案避免工程术语。
 - **禁止模糊模块命名**：不要新建 `utils`、`helpers`、`common`、`misc` 等垃圾桶文件；按具体领域概念命名（例如 `watch-gap`、`adb-crypto`、`question-import`）。新增文件尽量保持职责单一、控制体量，避免继续往已有超大文件里塞无关逻辑。
-- **Kotlin 零三方运行时依赖**：只使用 Kotlin 标准库 + Android SDK（`:app` 仅保留已有 Bugly AAR；`:parent` 必须严格零依赖）。
+- **Kotlin 零三方运行时依赖**：只使用 Kotlin 标准库 + Android SDK（`:app` 与 `:parent` 均不引入第三方依赖）。
 - **`app/web/` 严格 ES5**：目标设备包含老旧 Android 5/6 系统 WebView，只用 `var` / `function`，禁止箭头函数、`const`/`let`、`?.`、`??`、模板字符串与构建压缩步骤。
 - **统一路由与鉴权**：新增设备端 HTTP 接口必须在 `LanServer.registerRoutes()` 登记，鉴权逻辑统一收口在 `LanServer.checkApiAccess()`。
 
@@ -69,4 +69,4 @@
 - 改动 TV 悬浮窗、生命周期、安装更新、前台检测、时钟/开机计数或 WebView：读 [`docs/agents-md-refs/android-tv-footguns.md`](./docs/agents-md-refs/android-tv-footguns.md)
 - 改动联网请求、局域网接口、令牌鉴权、备份导入导出、EU 隐私版或 `:parent` ADB 连接：读 [`docs/agents-md-refs/local-only-and-lan-security.md`](./docs/agents-md-refs/local-only-and-lan-security.md)
 - 编写或审查任何自动化测试：读 [`docs/agents-md-refs/test-antipatterns.md`](./docs/agents-md-refs/test-antipatterns.md)
-- 查完整 Android 模块职责地图：读 [`app/native/app/src/main/java/com/studyontv/tv/MODULES.md`](./app/native/app/src/main/java/com/studyontv/tv/MODULES.md)
+- 查完整 Android 模块职责地图：读 [`app/native/app/src/main/java/com/learnontv/tv/MODULES.md`](./app/native/app/src/main/java/com/learnontv/tv/MODULES.md)

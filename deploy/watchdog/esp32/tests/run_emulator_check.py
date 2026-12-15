@@ -24,7 +24,7 @@ Usage
 -----
     python run_emulator_check.py --port 5557 --serial emulator-5556 \
         --adb "C:/Users/me/AppData/Local/Android/Sdk/platform-tools/adb.exe" \
-        --package com.studyontv.mobile.debug \
+        --package com.learnontv.mobile.debug \
         --apk ../app/native/app/build/outputs/apk/mobile/debug/app-mobile-debug.apk \
         --auto-accept --json /tmp/esp32-emulator.json
 
@@ -59,9 +59,9 @@ FRAME_NAMES = {
     0x4E584E43: "CNXN", 0x48545541: "AUTH", 0x4E45504F: "OPEN",
     0x59414B4F: "OKAY", 0x45545257: "WRTE", 0x45534C43: "CLSE", 0x534C5453: "STLS",
 }
-DEFAULT_PACKAGE = "com.studyontv.mobile.debug"
+DEFAULT_PACKAGE = "com.learnontv.mobile.debug"
 DEFAULT_ACTIVITY = "MainActivity"
-FOREGROUND_SERVICE_CLASS = "/com.studyontv.tv.GateService"
+FOREGROUND_SERVICE_CLASS = "/com.learnontv.tv.GateService"
 
 
 # --------------------------------------------------------------------------- key
@@ -303,7 +303,7 @@ class Report:
         }
 
 
-def probe_trailing_frames(client, command="echo studyontv-probe", drain=1.0):
+def probe_trailing_frames(client, command="echo learnontv-probe", drain=1.0):
     """Replay one shell by hand and return the frames adbd keeps sending afterwards.
 
     Proves the cause of the old second-``shell()`` failure: after adbd closes the
@@ -519,8 +519,8 @@ def run(args):
     shipped = AdbClient(args.host, args.port, key, timeout=args.timeout)
     try:
         shipped.connect()
-        probe = shipped.shell("echo studyontv-probe").strip()
-        report.add("shell_echo_as_shipped", probe == "studyontv-probe", f"first shell() returned {probe!r}")
+        probe = shipped.shell("echo learnontv-probe").strip()
+        report.add("shell_echo_as_shipped", probe == "learnontv-probe", f"first shell() returned {probe!r}")
         second_error = None
         try:
             shipped.shell("getprop ro.product.model")
@@ -634,7 +634,7 @@ def run(args):
                        (result.stdout or result.stderr).strip() else "no output")
     if device:
         device.shell("input", "keyevent", "224")  # KEYCODE_WAKEUP
-        device.shell("am", "start", "-n", f"{args.package}/com.studyontv.tv.{args.activity}")
+        device.shell("am", "start", "-n", f"{args.package}/com.learnontv.tv.{args.activity}")
         deadline = time.time() + 30
         running = ""
         while time.time() < deadline:
@@ -809,7 +809,7 @@ def scope_limitations():
         "no ~80 KiB RAM limit, no hardware watchdog restart, no flash/OTA.",
         "The TV-side first-use authorization dialog was tapped by the host adb channel, which is "
         "what a human would do; the ESP32 board itself was not used to press it.",
-        "Only `com.studyontv.mobile.debug` was exercised, and only one build of it.",
+        "Only `com.learnontv.mobile.debug` was exercised, and only one build of it.",
         "Raw `dumpsys power` is still bigger than the shipped max_output on purpose: the policy "
         "filters on the TV side, and the client refuses oversized output with a clear error "
         "instead of buffering ~110 KB on the board.",
@@ -823,7 +823,7 @@ def main(argv=None):
     parser.add_argument("--serial", help="host adb serial for setup, e.g. emulator-5556")
     parser.add_argument("--package", default=DEFAULT_PACKAGE)
     parser.add_argument("--activity", default=DEFAULT_ACTIVITY,
-                        help="activity name under com.studyontv.tv. that the policy starts")
+                        help="activity name under com.learnontv.tv. that the policy starts")
     parser.add_argument("--adb", help="host adb binary (setup + keygen)")
     parser.add_argument("--key-dir", default=str(ESP32 / "local"),
                         help="key directory; default is the gitignored deploy/watchdog/esp32/local/")

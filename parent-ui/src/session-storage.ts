@@ -17,7 +17,7 @@ type LocationLike = {
 
 function bridge(): ParentBridge | null {
   if (typeof window === 'undefined') return null;
-  return ((window as unknown as { StudyOnTVParent?: ParentBridge }).StudyOnTVParent) ?? null;
+  return ((window as unknown as { LearnOnTVParent?: ParentBridge }).LearnOnTVParent) ?? null;
 }
 
 export function normalizeHostKey(raw: string): string {

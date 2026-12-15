@@ -59,7 +59,7 @@ npm test
 
 ### Android `app/native/`
 
-完整模块职责见 [MODULES.md](app/native/app/src/main/java/com/studyontv/tv/MODULES.md)。最常改的几个：
+完整模块职责见 [MODULES.md](app/native/app/src/main/java/com/learnontv/tv/MODULES.md)。最常改的几个：
 
 | 文件 | 负责 |
 |---|---|
@@ -128,7 +128,7 @@ cd ../app/native && ./gradlew assembleTvDebug
 
 ```bash
 adb install -r app/native/app/build/outputs/apk/tv/debug/*.apk
-adb shell am instrument -w com.studyontv.tv.debug.test/com.studyontv.tv.RegressionInstrumentation
+adb shell am instrument -w com.learnontv.tv.debug.test/com.learnontv.tv.RegressionInstrumentation
 ```
 
 前端检查：

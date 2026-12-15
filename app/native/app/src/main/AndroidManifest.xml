@@ -10,7 +10,7 @@
     <uses-permission android:name="android.permission.HIDE_NON_SYSTEM_OVERLAY_WINDOWS" />
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS"
         tools:ignore="ProtectedPermissions" />
-    <!-- 同步自愈：adb 一次性授权（pm grant com.studyontv.tv android.permission.WRITE_SECURE_SETTINGS），
+    <!-- 同步自愈：adb 一次性授权（pm grant com.learnontv.tv android.permission.WRITE_SECURE_SETTINGS），
          授权后 App 被固件摘掉无障碍时能自己写回去；未授权时 heal() 静默跳过 -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"
         tools:ignore="ProtectedPermissions" />
@@ -92,14 +92,14 @@
 
         <!-- singleInstance 的任务里只能放一个 Activity：填空题输入页（TvTextInputActivity）
              因此只能另起一个任务，输入页 finish 后任务归零，前台掉回桌面，小米固件随即强停本应用（#160）。
-             singleTask 仍然独占 com.studyontv.tv.gate 这个任务，但允许输入页叠在学习页之上。 -->
+             singleTask 仍然独占 com.learnontv.tv.gate 这个任务，但允许输入页叠在学习页之上。 -->
         <activity
             android:name=".GateActivity"
             android:configChanges="orientation|screenSize|keyboardHidden|navigation"
             android:excludeFromRecents="true"
             android:launchMode="singleTask"
             android:screenOrientation="unspecified"
-            android:taskAffinity="com.studyontv.tv.gate"
+            android:taskAffinity="com.learnontv.tv.gate"
             android:theme="@style/AppTheme" />
 
         <activity android:name=".EducationalVideoActivity" android:exported="false" android:configChanges="orientation|screenSize" />

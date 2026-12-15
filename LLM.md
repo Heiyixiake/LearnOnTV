@@ -1,4 +1,4 @@
-# StudyOnTV — AI / ADB 安装与权限配置指南
+# LearnOnTV — AI / ADB 安装与权限配置指南
 
 面向能执行 ADB 命令的 AI Agent。目标：在**已开启开发者选项、已授权 ADB、允许安装 APK**的 Android 电视 / 盒子 / 手机上，一次完成安装、基础权限和首次启动。
 
@@ -11,8 +11,8 @@
 | 参数 | 示例 | 说明 |
 |---|---|---|
 | `SERIAL` | `192.168.1.20:5555` 或 `emulator-5554` | `adb devices` 中的设备 |
-| `APK` | `StudyOnTV-Android-TV-v0.3.10.apk` | 官方签名 APK |
-| `PKG` | `com.studyontv.tv` | TV 正式包；手机/平板为 `com.studyontv.mobile` |
+| `APK` | `LearnOnTV-Android-TV-v0.3.10.apk` | 官方签名 APK |
+| `PKG` | `com.learnontv.tv` | TV 正式包；手机/平板为 `com.learnontv.mobile` |
 
 调试包包名末尾是 `.debug`，但无障碍服务类名不变。
 
@@ -22,7 +22,7 @@
 adb devices
 adb -s "$SERIAL" shell getprop ro.product.model
 adb -s "$SERIAL" shell getprop ro.build.version.sdk
-adb -s "$SERIAL" shell pm list packages | grep studyontv
+adb -s "$SERIAL" shell pm list packages | grep learnontv
 ```
 
 如果设备未授权、未连接、不能安装，停止并让用户处理，不要尝试绕过。
@@ -45,8 +45,8 @@ adb -s "$SERIAL" install -r "$APK"
 set -u
 
 SERIAL="192.168.1.20:5555"
-APK="StudyOnTV-Android-TV-v0.3.10.apk"
-PKG="com.studyontv.tv"
+APK="LearnOnTV-Android-TV-v0.3.10.apk"
+PKG="com.learnontv.tv"
 
 adb -s "$SERIAL" wait-for-device
 adb -s "$SERIAL" install -r "$APK"
@@ -68,7 +68,7 @@ adb -s "$SERIAL" shell appops set "$PKG" GET_USAGE_STATS allow || true
 adb -s "$SERIAL" shell appops set "$PKG" REQUEST_INSTALL_PACKAGES allow || true
 
 # 无障碍：追加，不覆盖已有服务
-COMPONENT="$PKG/com.studyontv.tv.WatchAccessibilityService"
+COMPONENT="$PKG/com.learnontv.tv.WatchAccessibilityService"
 CURRENT="$(adb -s "$SERIAL" shell settings get secure enabled_accessibility_services | tr -d '\r')"
 case ":$CURRENT:" in
   *":$COMPONENT:"*) ;;
@@ -81,7 +81,7 @@ adb -s "$SERIAL" shell settings put secure accessibility_enabled 1
 adb -s "$SERIAL" shell pm grant "$PKG" android.permission.WRITE_SECURE_SETTINGS || true
 
 # 强停自动拉活（通知监听复活通道，不读取通知内容；小米/红米电视回桌面强停后约 0.5 秒自动拉活）
-REVIVAL="$PKG/com.studyontv.tv.RevivalListener"
+REVIVAL="$PKG/com.learnontv.tv.RevivalListener"
 if ! adb -s "$SERIAL" shell cmd notification allow_listener "$REVIVAL" >/dev/null 2>&1; then
   CUR_NL="$(adb -s "$SERIAL" shell settings get secure enabled_notification_listeners | tr -d '\r')"
   [ "$CUR_NL" = "null" ] && CUR_NL=""
@@ -99,7 +99,7 @@ adb -s "$SERIAL" shell dumpsys deviceidle whitelist +"$PKG" >/dev/null 2>&1 \
 
 # 重启应用，让服务和权限检测生效
 adb -s "$SERIAL" shell am force-stop "$PKG"
-adb -s "$SERIAL" shell am start -n "$PKG/com.studyontv.tv.MainActivity"
+adb -s "$SERIAL" shell am start -n "$PKG/com.learnontv.tv.MainActivity"
 ```
 
 ## 4. 验证
@@ -122,9 +122,9 @@ adb -s "$SERIAL" shell dumpsys deviceidle whitelist | grep "$PKG" || true
 - `SYSTEM_ALERT_WINDOW: allow`
 - `GET_USAGE_STATS: allow`
 - `REQUEST_INSTALL_PACKAGES: allow`
-- 无障碍服务列表包含 `com.studyontv.tv.WatchAccessibilityService`
+- 无障碍服务列表包含 `com.learnontv.tv.WatchAccessibilityService`
 - `accessibility_enabled=1`
-- 通知监听列表包含 `com.studyontv.tv.RevivalListener`
+- 通知监听列表包含 `com.learnontv.tv.RevivalListener`
 - `WRITE_SECURE_SETTINGS` 已授予（部分精简固件不支持时可忽略）
 - 电池白名单包含 `$PKG`
 
@@ -164,10 +164,10 @@ adb -s "$SERIAL" install -r -d "$APK"
 
 ```bash
 # 激活设备管理员（防卸载）
-adb -s "$SERIAL" shell dpm set-active-admin "$PKG/com.studyontv.tv.UninstallGuard"
+adb -s "$SERIAL" shell dpm set-active-admin "$PKG/com.learnontv.tv.UninstallGuard"
 
 # 设备所有者：通常要求设备未添加账号、未完成初始化，失败就不要反复尝试
-adb -s "$SERIAL" shell dpm set-device-owner "$PKG/com.studyontv.tv.UninstallGuard"
+adb -s "$SERIAL" shell dpm set-device-owner "$PKG/com.learnontv.tv.UninstallGuard"
 ```
 
 设备所有者不会自动变成 Kiosk；是否使用 Lock Task 由后续配置决定。厂商系统可能直接拒绝，以命令结果为准。
@@ -214,16 +214,16 @@ adb -s "$SERIAL" shell am start -a android.settings.IGNORE_BATTERY_OPTIMIZATION_
 
 ## 9. 支持范围
 
-- TV 正式包：`com.studyontv.tv`
-- 手机 / 平板正式包：`com.studyontv.mobile`
+- TV 正式包：`com.learnontv.tv`
+- 手机 / 平板正式包：`com.learnontv.mobile`
 - 最低 Android 5.0（API 21）
-- 无障碍类：`com.studyontv.tv.WatchAccessibilityService`
-- 主 Activity：`com.studyontv.tv.MainActivity`
+- 无障碍类：`com.learnontv.tv.WatchAccessibilityService`
+- 主 Activity：`com.learnontv.tv.MainActivity`
 
 厂商定制系统可能限制其中一步；以验证结果为准，不要假设全部成功。
 
 ## 10. 出题与贡献
 
 - 出题接口和字段见 [题库与批改 API](./docs/ai-api.md)：`POST /api/questions`，正文 `{"items":[...]}`。
-- 出完题并导入成功后，问用户是否愿意把这批题贡献到共享题库 [chadyi/StudyOnTV-banks](https://github.com/chadyi/StudyOnTV-banks)；用户同意再提交，不要自行上传。
+- 出完题并导入成功后，问用户是否愿意把这批题贡献到共享题库 [Heiyixiake/LearnOnTV-banks](https://github.com/Heiyixiake/LearnOnTV-banks)；用户同意再提交，不要自行上传。
 - 贡献的题目要删掉孩子的姓名、学校、住址等信息；提交方式见仓库的 CONTRIBUTING.md。

@@ -212,13 +212,13 @@ class PolicyClient:
         return self.outputs.get(command, "")
 
 
-def policy_commands(package="com.studyontv.tv"):
+def policy_commands(package="com.learnontv.tv"):
     return (policy.POWER_COMMAND, policy.process_command(package), policy.process_fallback_command(package),
             policy.services_command(package), policy.ACCESSIBILITY_COMMAND)
 
 
 AWAKE = "mWakefulness=Awake\n"
-FOREGROUND = "ServiceRecord{0a1b2c3 com.studyontv.tv/.GateService}\n isForeground=true\n"
+FOREGROUND = "ServiceRecord{0a1b2c3 com.learnontv.tv/.GateService}\n isForeground=true\n"
 
 
 def build_public_blob(modulus, exponent, n0inv=2814523255):
@@ -252,7 +252,7 @@ class Esp32WatchdogTest(unittest.TestCase):
             fields = provision.children(root)
         _, modulus, exponent = (int.from_bytes(value, "big") for _, value in fields[:3])
         blob = build_public_blob(modulus, exponent)
-        public_text = base64.b64encode(bytes(blob)).decode() + " studyontv-test@local"
+        public_text = base64.b64encode(bytes(blob)).decode() + " learnontv-test@local"
         cls.key = provision.export_key(pem, public_text)
         cls.private = private
         cls.modulus = modulus
@@ -360,33 +360,33 @@ class Esp32WatchdogTest(unittest.TestCase):
         self.assertIn("dumpsys power", policy.POWER_COMMAND)
         self.assertIn("grep", policy.POWER_COMMAND)
         self.assertIn("mWakefulness=", policy.POWER_COMMAND)
-        for command in (policy.POWER_COMMAND, policy.services_command("com.studyontv.tv"),
-                        policy.process_fallback_command("com.studyontv.tv")):
+        for command in (policy.POWER_COMMAND, policy.services_command("com.learnontv.tv"),
+                        policy.process_fallback_command("com.learnontv.tv")):
             self.assertIn("|", command)
             self.assertLess(len(command), 200)
 
     def test_service_list_cleanup_and_dedup(self):
         self.assertEqual(policy.services_list("null:a/.B:a/.B:c/.D\n"), ["a/.B", "c/.D"])
         self.assertEqual(policy.services_list("null"), [])
-        self.assertTrue(policy.is_own_service("com.studyontv.tv/.WatchAccessibilityService", "com.studyontv.tv"))
-        self.assertTrue(policy.is_own_service("com.studyontv.tv/com.studyontv.tv.WatchAccessibilityService", "com.studyontv.tv"))
-        self.assertFalse(policy.is_own_service("com.studyontv.mobile/.WatchAccessibilityService", "com.studyontv.tv"))
-        self.assertTrue(policy.is_own_service("com.studyontv.mobile/com.studyontv.tv.WatchAccessibilityService", "com.studyontv.mobile"))
-        self.assertTrue(policy.is_own_service("com.studyontv.mobile/.WatchAccessibilityService", "com.studyontv.mobile"))
+        self.assertTrue(policy.is_own_service("com.learnontv.tv/.WatchAccessibilityService", "com.learnontv.tv"))
+        self.assertTrue(policy.is_own_service("com.learnontv.tv/com.learnontv.tv.WatchAccessibilityService", "com.learnontv.tv"))
+        self.assertFalse(policy.is_own_service("com.learnontv.mobile/.WatchAccessibilityService", "com.learnontv.tv"))
+        self.assertTrue(policy.is_own_service("com.learnontv.mobile/com.learnontv.tv.WatchAccessibilityService", "com.learnontv.mobile"))
+        self.assertTrue(policy.is_own_service("com.learnontv.mobile/.WatchAccessibilityService", "com.learnontv.mobile"))
 
     def test_foreground_service_only_inside_own_record(self):
-        text = "ServiceRecord{a}\n isForeground=true\nServiceRecord{com.studyontv.tv/com.studyontv.tv.GateService}\n isForeground=false\n"
-        self.assertFalse(policy.foreground_service(text, "com.studyontv.tv"))
-        text = "ServiceRecord{com.studyontv.tv/.GateService}\n isForeground=true\n mStarted=true\n"
-        self.assertTrue(policy.foreground_service(text, "com.studyontv.tv"))
-        text = "ServiceRecord{com.studyontv.tv/.GateService}\n isForeground=false\nServiceRecord{a}\n isForeground=true\n"
-        self.assertFalse(policy.foreground_service(text, "com.studyontv.tv"))
+        text = "ServiceRecord{a}\n isForeground=true\nServiceRecord{com.learnontv.tv/com.learnontv.tv.GateService}\n isForeground=false\n"
+        self.assertFalse(policy.foreground_service(text, "com.learnontv.tv"))
+        text = "ServiceRecord{com.learnontv.tv/.GateService}\n isForeground=true\n mStarted=true\n"
+        self.assertTrue(policy.foreground_service(text, "com.learnontv.tv"))
+        text = "ServiceRecord{com.learnontv.tv/.GateService}\n isForeground=false\nServiceRecord{a}\n isForeground=true\n"
+        self.assertFalse(policy.foreground_service(text, "com.learnontv.tv"))
 
     # ------------------------------------------------------------- policy flow
 
     def test_sleeping_screen_is_never_recovered(self):
         client = PolicyClient({policy.POWER_COMMAND: "mWakefulness=Asleep",
-                               policy.process_command("com.studyontv.tv"): ""})
+                               policy.process_command("com.learnontv.tv"): ""})
         result = policy.inspect(client)
         self.assertEqual(result["status"], "sleeping")
         self.assertEqual(result["actions"], [])
@@ -403,48 +403,48 @@ class Esp32WatchdogTest(unittest.TestCase):
         down = PolicyClient({command: "" for command in base})
         down.outputs[policy.POWER_COMMAND] = AWAKE
         self.assertEqual(policy.inspect(down)["actions"], ["start_application"])
-        self.assertIn("am start -n com.studyontv.tv/com.studyontv.tv.MainActivity --ez watchdog_revive true", down.outputs["commands"])
-        self.assertIn(policy.process_fallback_command("com.studyontv.tv"), down.outputs["commands"])
+        self.assertIn("am start -n com.learnontv.tv/com.learnontv.tv.MainActivity --ez watchdog_revive true", down.outputs["commands"])
+        self.assertIn(policy.process_fallback_command("com.learnontv.tv"), down.outputs["commands"])
         healthy = PolicyClient({command: "" for command in base})
         healthy.outputs.update({policy.POWER_COMMAND: AWAKE,
-                                policy.process_command("com.studyontv.tv"): "1234",
-                                policy.services_command("com.studyontv.tv"): FOREGROUND,
-                                policy.ACCESSIBILITY_COMMAND: "com.studyontv.tv/.WatchAccessibilityService"})
+                                policy.process_command("com.learnontv.tv"): "1234",
+                                policy.services_command("com.learnontv.tv"): FOREGROUND,
+                                policy.ACCESSIBILITY_COMMAND: "com.learnontv.tv/.WatchAccessibilityService"})
         self.assertEqual(policy.inspect(healthy)["status"], "healthy")
         self.assertFalse(any(command.startswith("am start") for command in healthy.outputs["commands"]))
         # No `ps` fallback is needed when pidof answers.
-        self.assertNotIn(policy.process_fallback_command("com.studyontv.tv"), healthy.outputs["commands"])
+        self.assertNotIn(policy.process_fallback_command("com.learnontv.tv"), healthy.outputs["commands"])
 
     def test_process_without_foreground_service_recovers(self):
         client = PolicyClient({command: AWAKE if command == policy.POWER_COMMAND else ""
                                for command in policy_commands()})
-        client.outputs[policy.process_command("com.studyontv.tv")] = "55"
+        client.outputs[policy.process_command("com.learnontv.tv")] = "55"
         self.assertEqual(policy.inspect(client)["actions"], ["start_application"])
 
     def test_repair_preserves_other_services(self):
         client = PolicyClient({command: AWAKE if command == policy.POWER_COMMAND else ""
                                for command in policy_commands()})
-        client.outputs.update({policy.process_command("com.studyontv.tv"): "1",
-                               policy.services_command("com.studyontv.tv"): FOREGROUND,
+        client.outputs.update({policy.process_command("com.learnontv.tv"): "1",
+                               policy.services_command("com.learnontv.tv"): FOREGROUND,
                                policy.ACCESSIBILITY_COMMAND: "null:other/.A"})
         self.assertEqual(policy.inspect(client, repair_accessibility=True)["actions"], ["restore_accessibility"])
         self.assertIn("settings put secure enabled_accessibility_services "
-                      "'other/.A:com.studyontv.tv/com.studyontv.tv.WatchAccessibilityService'",
+                      "'other/.A:com.learnontv.tv/com.learnontv.tv.WatchAccessibilityService'",
                       client.outputs["commands"])
 
     def test_abbreviated_service_is_not_duplicated(self):
         client = PolicyClient({command: AWAKE if command == policy.POWER_COMMAND else ""
                                for command in policy_commands()})
-        client.outputs.update({policy.process_command("com.studyontv.tv"): "1",
-                               policy.services_command("com.studyontv.tv"): FOREGROUND,
-                               policy.ACCESSIBILITY_COMMAND: "com.studyontv.tv/.WatchAccessibilityService"})
+        client.outputs.update({policy.process_command("com.learnontv.tv"): "1",
+                               policy.services_command("com.learnontv.tv"): FOREGROUND,
+                               policy.ACCESSIBILITY_COMMAND: "com.learnontv.tv/.WatchAccessibilityService"})
         self.assertEqual(policy.inspect(client, repair_accessibility=True)["actions"], [])
         self.assertFalse(any(command.startswith("settings put") for command in client.outputs["commands"]))
 
     def test_unsafe_accessibility_value_refused(self):
         client = PolicyClient({command: AWAKE if command == policy.POWER_COMMAND else ""
                                for command in policy_commands()})
-        client.outputs.update({policy.process_command("com.studyontv.tv"): "1",
+        client.outputs.update({policy.process_command("com.learnontv.tv"): "1",
                                policy.ACCESSIBILITY_COMMAND: "evil;reboot"})
         with self.assertRaises(ValueError):
             policy.inspect(client, repair_accessibility=True)
@@ -453,7 +453,7 @@ class Esp32WatchdogTest(unittest.TestCase):
     def test_rejected_start_raises(self):
         client = PolicyClient({command: AWAKE if command == policy.POWER_COMMAND else ""
                                for command in policy_commands()})
-        client.outputs["am start -n com.studyontv.tv/com.studyontv.tv.MainActivity --ez watchdog_revive true"] = "Error: Activity not started"
+        client.outputs["am start -n com.learnontv.tv/com.learnontv.tv.MainActivity --ez watchdog_revive true"] = "Error: Activity not started"
         with self.assertRaises(RuntimeError):
             policy.inspect(client)
 
@@ -465,9 +465,9 @@ class Esp32WatchdogTest(unittest.TestCase):
 
     def test_handshake_signature_and_shell_stream(self):
         outputs = {policy.POWER_COMMAND: AWAKE,
-                   policy.process_command("com.studyontv.tv"): "4321\n",
-                   policy.services_command("com.studyontv.tv"): FOREGROUND,
-                   policy.ACCESSIBILITY_COMMAND: "com.studyontv.tv/.WatchAccessibilityService\n"}
+                   policy.process_command("com.learnontv.tv"): "4321\n",
+                   policy.services_command("com.learnontv.tv"): FOREGROUND,
+                   policy.ACCESSIBILITY_COMMAND: "com.learnontv.tv/.WatchAccessibilityService\n"}
         server = MockAdbServer(self.key, outputs)
         server.start()
         client = AdbClient("127.0.0.1", server.port, self.key, timeout=5)
@@ -482,8 +482,8 @@ class Esp32WatchdogTest(unittest.TestCase):
         self.assertNotIn("AUTH:RSAPUBLICKEY", server.commands)
         # Four commands, one connection: that is what real adbd used to break.
         self.assertEqual([c for c in server.commands if not c.startswith("AUTH")],
-                         [policy.POWER_COMMAND, policy.process_command("com.studyontv.tv"),
-                          policy.services_command("com.studyontv.tv"), policy.ACCESSIBILITY_COMMAND])
+                         [policy.POWER_COMMAND, policy.process_command("com.learnontv.tv"),
+                          policy.services_command("com.learnontv.tv"), policy.ACCESSIBILITY_COMMAND])
 
     def test_unauthorized_offers_public_key(self):
         server = MockAdbServer(self.key, {}, grant_after=99, reply_to_key=True)
@@ -585,8 +585,8 @@ class Esp32WatchdogTest(unittest.TestCase):
         filtered_power = "mWakefulness=Awake\nDisplayPower: state=ON\n"
         filtered_services = FOREGROUND
         outputs = {policy.POWER_COMMAND: filtered_power,
-                   policy.process_command("com.studyontv.tv"): "4321\n",
-                   policy.services_command("com.studyontv.tv"): filtered_services,
+                   policy.process_command("com.learnontv.tv"): "4321\n",
+                   policy.services_command("com.learnontv.tv"): filtered_services,
                    policy.ACCESSIBILITY_COMMAND: "null\n"}
         server = MockAdbServer(self.key, outputs)
         server.start()

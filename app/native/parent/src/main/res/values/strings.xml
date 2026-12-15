@@ -78,7 +78,6 @@
     <string name="updater_new_version">新版本 v%1$s</string>
     <string name="updater_current_and_notes">当前 v%1$s\n\n%2$s\n\n下载后直接覆盖安装，已存设备不会丢失。</string>
     <string name="updater_default_notes">体验优化与问题修复</string>
-    <string name="updater_btn_download_pgyer">去蒲公英下载</string>
     <string name="updater_btn_download">去下载</string>
     <string name="updater_btn_later">稍后</string>
     <string name="updater_btn_details">详情</string>

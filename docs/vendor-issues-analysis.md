@@ -42,7 +42,7 @@
    - 只有悬浮窗：`current()` → `lastRealPackage`（无无障碍时为 null）→ `active=canOverlay`，**能计时**；
    - 有无障碍：`isTransient(cached)` 时退到 `usageFallback()`；**HEAD `Foreground.kt:71` 是
      `usageFallback(context)?.let { return it }`，不过滤自身包名**（工作区 `:86` 已加 `takeUnless`）；
-   - 只有使用情况访问：直接返回 `usageFallback()`，HEAD 同样可能返回 `com.studyontv.mobile`；
+   - 只有使用情况访问：直接返回 `usageFallback()`，HEAD 同样可能返回 `com.learnontv.mobile`；
      `usageLatest` 是粘性的（`:95-118` 无新事件时返回旧值）。
 4. 口径不一致：`LearningEngine.kt:236` `available = minOf(capacity(config), time.beforeRest(config))`，
    而 `status()` 的 `remaining`（`:28 usableCredit`）**只看 capacity、不看 beforeRest**。
@@ -80,7 +80,7 @@ if (c.optBoolean("restEnabled") && time.beforeRest(c) == 0L && time.left("rest_d
 ```
 
 ### 需要的设备证据
-`I/Gate` 快照 `reason=… free=… awake=… monitoring=… pkg=… active=… overlay=…`：`pkg=自身/桌面` ⇒ A；`monitoring=false` ⇒ B；`active=true` 但 `remainingSeconds` 不动 ⇒ C。另需 `adb shell appops get com.studyontv.mobile SYSTEM_ALERT_WINDOW`、`GET_USAGE_STATS`。
+`I/Gate` 快照 `reason=… free=… awake=… monitoring=… pkg=… active=… overlay=…`：`pkg=自身/桌面` ⇒ A；`monitoring=false` ⇒ B；`active=true` 但 `remainingSeconds` 不动 ⇒ C。另需 `adb shell appops get com.learnontv.mobile SYSTEM_ALERT_WINDOW`、`GET_USAGE_STATS`。
 
 ---
 
@@ -175,7 +175,7 @@ if (event.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND && !isTransient(even
 ```
 
 ### 需要的设备证据
-失效时 `I/Gate` 的 `pkg=com.studyontv.*`（确认 E）；`adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp"`；`adb shell dumpsys window windows | grep -i com.studyontv`；诊断 JSON 的 `gateFailures`/`overlayErrorKind`/`overlayWindowType`（G 会非零）。
+失效时 `I/Gate` 的 `pkg=com.learnontv.*`（确认 E）；`adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp"`；`adb shell dumpsys window windows | grep -i com.learnontv`；诊断 JSON 的 `gateFailures`/`overlayErrorKind`/`overlayWindowType`（G 会非零）。
 
 ---
 
@@ -223,7 +223,7 @@ if (!canOverlay && now - probeAt > 60_000) {
 ```
 
 ### 需要的设备证据
-`adb shell appops get com.studyontv.tv SYSTEM_ALERT_WINDOW`（看 `0`/`allow` 还是 `default`）、`adb shell dumpsys package com.studyontv.tv | grep -i -A2 SYSTEM_ALERT_WINDOW`、授权后 `am force-stop` 再开（区分「需重启进程」与「读取口径不一致」）、`I/Gate overlay refused: permission-denied canDraw=false …` 行。
+`adb shell appops get com.learnontv.tv SYSTEM_ALERT_WINDOW`（看 `0`/`allow` 还是 `default`）、`adb shell dumpsys package com.learnontv.tv | grep -i -A2 SYSTEM_ALERT_WINDOW`、授权后 `am force-stop` 再开（区分「需重启进程」与「读取口径不一致」）、`I/Gate overlay refused: permission-denied canDraw=false …` 行。
 
 ---
 
@@ -245,5 +245,5 @@ if (!canOverlay && now - probeAt > 60_000) {
 
 ### 最小验证方法
 1. 发病状态下导出「设备诊断」，取一条 `I/Gate` 快照 `reason=… free=… awake=… monitoring=… pkg=… active=… overlay=…`。
-2. 分区：`pkg=com.studyontv.*`/桌面包 ⇒ **A**；`monitoring=false` 或「系统已授权但 overlay=false」⇒ **B**；`active=true` 但 App 内 `remainingSeconds` 不动 ⇒ **C**。
+2. 分区：`pkg=com.learnontv.*`/桌面包 ⇒ **A**；`monitoring=false` 或「系统已授权但 overlay=false」⇒ **B**；`active=true` 但 App 内 `remainingSeconds` 不动 ⇒ **C**。
 3. 不依赖真机即可回归的三项：`Foreground.current()` 在 `lastPackage=自身 / usageLatest=自身 / 全 transient` 下必须返回 `null` 或外部包名；`LearningEngine` 在 `rest_watched_ms>=restWatchMinutes && rest_deadline==""` 时不得出现 `reason=="" && 扣不动`；`GateOverlay.canDraw()` 在 `AppOps=ALLOWED、Settings=false` 时必须为 true。

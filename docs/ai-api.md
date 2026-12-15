@@ -59,7 +59,7 @@ Body: {"passphrase":"<管理密码>"}
 
 ## 出完题可以贡献
 
-导入成功后，Agent 应主动问用户：要不要把这批题贡献到共享题库 [chadyi/StudyOnTV-banks](https://github.com/Heiyixiake/LearnOnTV-banks)。得到同意再提交，不要自行上传。
+导入成功后，Agent 应主动问用户：要不要把这批题贡献到共享题库 [Heiyixiake/LearnOnTV-banks](https://github.com/Heiyixiake/LearnOnTV-banks)。得到同意再提交，不要自行上传。
 
 - 贡献的题型、字段和校验规则与本文一致；仓库要求的 `name`、`author`、`license` 等题库元信息见 [题库格式参考](./question-format.md#贡献到共享题库)。
 - 提交前去掉孩子的姓名、学校、住址等个人信息，确认没有版权问题的题（不要整段抄教辅）。

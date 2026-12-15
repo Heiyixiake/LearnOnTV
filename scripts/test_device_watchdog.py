@@ -33,8 +33,8 @@ class MockAdb:
         elif shell == ["ps"]:
             output = ""
         elif shell[:3] == ["dumpsys", "activity", "services"]:
-            target_pkg = shell[3] if len(shell) > 3 else "com.studyontv.tv"
-            output = f"ServiceRecord{{123 u0 {target_pkg}/com.studyontv.tv.GateService}}\n isForeground=true\n" if self.service else ""
+            target_pkg = shell[3] if len(shell) > 3 else "com.learnontv.tv"
+            output = f"ServiceRecord{{123 u0 {target_pkg}/com.learnontv.tv.GateService}}\n isForeground=true\n" if self.service else ""
         elif shell[:4] == ["settings", "get", "secure", "enabled_accessibility_services"]:
             output = self.accessibility
         elif shell[:3] == ["settings", "put", "secure"]:
@@ -55,7 +55,7 @@ class MockAdb:
 
 
 class WatchdogTest(unittest.TestCase):
-    def watchdog(self, mock, package="com.studyontv.tv"):
+    def watchdog(self, mock, package="com.learnontv.tv"):
         return module.Watchdog("emulator-5554", package, runner=mock)
 
     def test_healthy_is_read_only(self):
@@ -83,41 +83,41 @@ class WatchdogTest(unittest.TestCase):
         result = self.watchdog(mock).ensure(True)
         self.assertEqual(result["actions"], ["restore_accessibility"])
         written = mock.mutations()[0][-1]
-        self.assertEqual(written, "other.app/.Guard:com.studyontv.tv/com.studyontv.tv.WatchAccessibilityService")
+        self.assertEqual(written, "other.app/.Guard:com.learnontv.tv/com.learnontv.tv.WatchAccessibilityService")
 
     def test_abbreviated_existing_component_is_not_duplicated(self):
-        mock = MockAdb(accessibility="com.studyontv.tv/.WatchAccessibilityService")
+        mock = MockAdb(accessibility="com.learnontv.tv/.WatchAccessibilityService")
         self.assertEqual(self.watchdog(mock).ensure(True)["actions"], [])
 
     def test_mobile_and_debug_accessibility_components(self):
-        # Mobile flavor uses applicationId com.studyontv.mobile with service class in com.studyontv.tv namespace
+        # Mobile flavor uses applicationId com.learnontv.mobile with service class in com.learnontv.tv namespace
         for enabled in [
-            "com.studyontv.mobile/com.studyontv.tv.WatchAccessibilityService",
-            "com.studyontv.mobile/.WatchAccessibilityService",
-            "com.studyontv.mobile/com.studyontv.mobile.WatchAccessibilityService",
+            "com.learnontv.mobile/com.learnontv.tv.WatchAccessibilityService",
+            "com.learnontv.mobile/.WatchAccessibilityService",
+            "com.learnontv.mobile/com.learnontv.mobile.WatchAccessibilityService",
         ]:
-            self.assertTrue(module.own_accessibility(enabled, "com.studyontv.mobile"), enabled)
-            self.assertFalse(module.own_accessibility(enabled, "com.studyontv.tv"), enabled)
+            self.assertTrue(module.own_accessibility(enabled, "com.learnontv.mobile"), enabled)
+            self.assertFalse(module.own_accessibility(enabled, "com.learnontv.tv"), enabled)
             mock = MockAdb(accessibility=enabled)
-            result = self.watchdog(mock, package="com.studyontv.mobile").ensure(True)
+            result = self.watchdog(mock, package="com.learnontv.mobile").ensure(True)
             self.assertTrue(result["state"]["accessibility_enabled"])
             self.assertEqual(result["actions"], [])
             self.assertEqual(mock.mutations(), [])
 
         # Debug flavors work for both full class and shorthand
-        for pkg in ["com.studyontv.tv.debug", "com.studyontv.mobile.debug"]:
-            self.assertTrue(module.own_accessibility(f"{pkg}/com.studyontv.tv.WatchAccessibilityService", pkg))
+        for pkg in ["com.learnontv.tv.debug", "com.learnontv.mobile.debug"]:
+            self.assertTrue(module.own_accessibility(f"{pkg}/com.learnontv.tv.WatchAccessibilityService", pkg))
             self.assertTrue(module.own_accessibility(f"{pkg}/.WatchAccessibilityService", pkg))
 
         # Cross-flavor isolation: TV service enabled does not satisfy Mobile watchdog, and repair preserves TV entry
-        mock = MockAdb(accessibility="com.studyontv.tv/.WatchAccessibilityService")
-        result = self.watchdog(mock, package="com.studyontv.mobile").ensure(True)
+        mock = MockAdb(accessibility="com.learnontv.tv/.WatchAccessibilityService")
+        result = self.watchdog(mock, package="com.learnontv.mobile").ensure(True)
         self.assertFalse(result["state"]["accessibility_enabled"])
         self.assertEqual(result["actions"], ["restore_accessibility"])
         written = mock.mutations()[0][-1]
         self.assertEqual(
             written,
-            "com.studyontv.tv/.WatchAccessibilityService:com.studyontv.mobile/com.studyontv.tv.WatchAccessibilityService",
+            "com.learnontv.tv/.WatchAccessibilityService:com.learnontv.mobile/com.learnontv.tv.WatchAccessibilityService",
         )
 
     def test_nested_component_shell_quoting(self):
@@ -134,7 +134,7 @@ class WatchdogTest(unittest.TestCase):
         self.assertEqual(mock.mutations(), [])
 
     def test_invalid_serial_or_package(self):
-        for serial, package in [("a; reboot", "com.studyontv.tv"), ("--help", "com.studyontv.tv"), ("emulator-5554", "other.app")]:
+        for serial, package in [("a; reboot", "com.learnontv.tv"), ("--help", "com.learnontv.tv"), ("emulator-5554", "other.app")]:
             with self.assertRaises(ValueError):
                 module.Watchdog(serial, package)
 
@@ -156,7 +156,7 @@ class MainLoopTest(unittest.TestCase):
                 self.calls = 0
 
             def status(self):
-                return module.DeviceState("serial", "com.studyontv.tv", True, True, True, True, "x")
+                return module.DeviceState("serial", "com.learnontv.tv", True, True, True, True, "x")
 
             def ensure(self, repair=False):
                 return {"ok": True, "actions": [], "state": {}}

@@ -18,7 +18,7 @@ Android 5.0+：下载对应 APK，通过 U 盘/文件管理器打开，按系统
 
 ## Android 4 练习版
 
-独立包名 `com.studyontv.legacy`，与现代版数据分开；minSdk 14、targetSdk 34。构建：
+独立包名 `com.learnontv.legacy`，与现代版数据分开；minSdk 14、targetSdk 34。构建：
 
 ```sh
 gradle -p app/native :legacy:assembleDebug

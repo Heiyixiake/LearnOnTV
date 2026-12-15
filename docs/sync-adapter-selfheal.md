@@ -34,10 +34,10 @@ force-stop 会杀掉进程、取消闹钟与作业、解绑无障碍与通知监
 
 ```bash
 # 1. 一次性授权（必需）
-adb shell pm grant com.studyontv.tv android.permission.WRITE_SECURE_SETTINGS
+adb shell pm grant com.learnontv.tv android.permission.WRITE_SECURE_SETTINGS
 
 # 2. 通知监听复活通道（可选，RevivalListener 已有；直接写 settings 自批准无效）
-adb shell cmd notification allow_listener com.studyontv.tv/com.studyontv.tv.RevivalListener
+adb shell cmd notification allow_listener com.learnontv.tv/com.learnontv.tv.RevivalListener
 ```
 
 授权后重启应用一次即可（`DeviceRuntime.ensure` → `GuardSync.ensure + heal`）。
@@ -62,7 +62,7 @@ adb shell cmd notification allow_listener com.studyontv.tv/com.studyontv.tv.Revi
 | V3（自动同步总开关） | 关闭时同步不调度，`ensure()` 会写一条诊断日志提示 |
 | V4（固件摘无障碍时写了什么） | 小米机型实测只改 `ENABLED_ACCESSIBILITY_SERVICES`；`heal()` 仍会顺带补 `ACCESSIBILITY_ENABLED=1` 兜底 |
 | V5（服务声明） | 采用官方 `exported="true"` + `BIND_SYNC_ADAPTER`；早期 `false` 在本机也可用，但不依赖未文档化行为 |
-| V6（账户观感） | 未授权不建账户；授权后账户名 `StudyOnTV`，可在家长面板诊断中展示 |
+| V6（账户观感） | 未授权不建账户；授权后账户名 `LearnOnTV`，可在家长面板诊断中展示 |
 | V7（NLS 对照） | 上游 `RevivalListener` 已实现；stоpped 场景仍靠 SyncAdapter，二者互补 |
 | V8（功耗） | 周期同步 15 分钟一次，未做 batterystats 对比，待补 |
 

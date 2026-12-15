@@ -6,8 +6,8 @@ The commands below are filtered on the TV side with ``grep`` on purpose. Raw
 288 KB, which does not fit the ESP32 receive budget; the filtered variants stay
 in the low kilobytes while carrying every line the parsers need.
 """
-PACKAGES = ("com.studyontv.tv", "com.studyontv.mobile", "com.studyontv.tv.debug", "com.studyontv.mobile.debug")
-SERVICE = "com.studyontv.tv.WatchAccessibilityService"
+PACKAGES = ("com.learnontv.tv", "com.learnontv.mobile", "com.learnontv.tv.debug", "com.learnontv.mobile.debug")
+SERVICE = "com.learnontv.tv.WatchAccessibilityService"
 # `shell:` runs through sh -c, so a pipe is allowed. -m stops grep early so adbd
 # never produces the whole dump.
 POWER_COMMAND = "dumpsys power | grep -m 4 -E 'mWakefulness=|DisplayPower: state=|mScreenOn='"
@@ -72,13 +72,13 @@ def foreground_service(text, package):
     for line in text.splitlines():
         if "ServiceRecord{" in line:
             token = line.replace("}", " ").replace("{", " ").split()
-            active = package + "/com.studyontv.tv.GateService" in token or package + "/.GateService" in token
+            active = package + "/com.learnontv.tv.GateService" in token or package + "/.GateService" in token
         if active and "isForeground=true" in line.replace(" ", ""):
             return True
     return False
 
 
-def inspect(client, package="com.studyontv.tv", repair_accessibility=False, read_only=False):
+def inspect(client, package="com.learnontv.tv", repair_accessibility=False, read_only=False):
     if package not in PACKAGES:
         raise ValueError("Unsupported package")
     awake = screen_awake(client.shell(POWER_COMMAND))
@@ -112,7 +112,7 @@ def inspect(client, package="com.studyontv.tv", repair_accessibility=False, read
             actions.append("restore_accessibility")
     if not process or not service:
         response = client.shell(
-            "am start -n " + package + "/com.studyontv.tv.MainActivity --ez watchdog_revive true"
+            "am start -n " + package + "/com.learnontv.tv.MainActivity --ez watchdog_revive true"
         )
         if "Error:" in response or "Exception" in response or "Permission Denial" in response:
             raise RuntimeError("TV rejected application recovery")

@@ -25,8 +25,8 @@
 ## 模拟器与输入路径
 
 - 独立 Android 13 / API 33 Google APIs x86_64 模拟器，序列号 `emulator-5586`，1080p 显示。
-- 使用调试包 `com.studyontv.tv.debug`；未连接、安装或修改真实电视，未操作其他会话的 `emulator-5584`。
-- APK 的 Bugly 原生库仅包含 ARM。为在 x86_64 模拟器运行，测试副本去掉 `lib/` 并重新使用调试证书签名，业务代码与无障碍元数据不变，原始构建 APK 未修改。
+- 使用调试包 `com.learnontv.tv.debug`；未连接、安装或修改真实电视，未操作其他会话的 `emulator-5584`。
+- 早期 APK 的第三方原生库仅包含 ARM。为在 x86_64 模拟器运行，测试副本去掉 `lib/` 并重新使用调试证书签名，业务代码与无障碍元数据不变，原始构建 APK 未修改。
 - 仅将测试模拟器的 adbd 切为 root，用于写入内核输入设备；应用仍运行于普通应用 UID，未配置 Device Owner 或 Lock Task。
 - 先确认 `/dev/input/event1` 键盘的扫描码 172 经 `Generic.kl` 产生 `HOME(3)`，且无过滤时能从系统设置返回桌面。随后使用此路径验证应用过滤，不使用可能绕过过滤的 `adb shell input keyevent HOME`。
 
@@ -56,8 +56,8 @@ sendevent /dev/input/event1 0 0 0
 专项入口：
 
 ```text
-adb -s <独立测试模拟器> shell am instrument -w -e home 1 com.studyontv.tv.debug.test/com.studyontv.tv.RegressionInstrumentation
-adb -s <独立测试模拟器> shell am instrument -w -e homeUi 1 com.studyontv.tv.debug.test/com.studyontv.tv.RegressionInstrumentation
+adb -s <独立测试模拟器> shell am instrument -w -e home 1 com.learnontv.tv.debug.test/com.learnontv.tv.RegressionInstrumentation
+adb -s <独立测试模拟器> shell am instrument -w -e homeUi 1 com.learnontv.tv.debug.test/com.learnontv.tv.RegressionInstrumentation
 ```
 
 `homeUi` 会初始化仅供测试的随机密码及规则，只允许独立 debug 模拟器。宿主端验收在它结束后清理该调试应用，另行使用只保留于进程内的随机密码完成正常设置和管理 API 验证，未保存或输出密码、认证令牌。

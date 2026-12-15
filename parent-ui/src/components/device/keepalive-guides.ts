@@ -8,7 +8,7 @@ export type CheckGuide = {
 
 export function buildCheckGuide(checkId: string, device: any): CheckGuide {
   const tv = device?.flavor === 'tv';
-  const pkg = tv ? 'com.studyontv.tv' : 'com.studyontv.mobile';
+  const pkg = tv ? 'com.learnontv.tv' : 'com.learnontv.mobile';
   const ip = device?.ip || t('device.t177');
   const connect = `adb connect ${ip}:5555`;
   switch (checkId) {
@@ -25,7 +25,7 @@ export function buildCheckGuide(checkId: string, device: any): CheckGuide {
     case 'accessibility':
       return {
         settingPath: tv ? t('keepalive.pathA11yTv') : t('keepalive.pathA11yMobile'),
-        adbCommand: `${connect}\nadb shell settings put secure enabled_accessibility_services ${pkg}/com.studyontv.tv.WatchAccessibilityService\nadb shell settings put secure accessibility_enabled 1`,
+        adbCommand: `${connect}\nadb shell settings put secure enabled_accessibility_services ${pkg}/com.learnontv.tv.WatchAccessibilityService\nadb shell settings put secure accessibility_enabled 1`,
       };
     case 'guard':
       return {
@@ -35,7 +35,7 @@ export function buildCheckGuide(checkId: string, device: any): CheckGuide {
     case 'listener':
       return {
         settingPath: tv ? t('keepalive.pathListenerTv') : t('keepalive.pathListenerMobile'),
-        adbCommand: `${connect}\nadb shell cmd notification allow_listener ${pkg}/com.studyontv.tv.RevivalListener`,
+        adbCommand: `${connect}\nadb shell cmd notification allow_listener ${pkg}/com.learnontv.tv.RevivalListener`,
       };
     case 'battery':
       return {
@@ -50,12 +50,12 @@ export function buildCheckGuide(checkId: string, device: any): CheckGuide {
     case 'service':
       return {
         settingPath: brandTip(device),
-        adbCommand: `${connect}\nadb shell am start -n ${pkg}/com.studyontv.tv.MainActivity`,
+        adbCommand: `${connect}\nadb shell am start -n ${pkg}/com.learnontv.tv.MainActivity`,
       };
     case 'autostart':
       return {
         settingPath: brandTip(device),
-        adbCommand: `${connect}\nadb shell dumpsys deviceidle whitelist +${pkg}\nadb shell settings put secure enabled_accessibility_services ${pkg}/com.studyontv.tv.WatchAccessibilityService\nadb shell settings put secure accessibility_enabled 1`,
+        adbCommand: `${connect}\nadb shell dumpsys deviceidle whitelist +${pkg}\nadb shell settings put secure enabled_accessibility_services ${pkg}/com.learnontv.tv.WatchAccessibilityService\nadb shell settings put secure accessibility_enabled 1`,
       };
     default:
       return {};

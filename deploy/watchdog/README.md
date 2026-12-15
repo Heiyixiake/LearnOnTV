@@ -1,6 +1,6 @@
 # 外部看门狗（家长版说明）
 
-这个目录里的工具，全部运行在**电视之外**的电脑、树莓派、NAS 或路由器上。它通过局域网 ADB 定时检查电视上的「LearnOnTV / StudyOnTV」是否还在正常运行；发现进程或前台服务缺失时，**请求**电视重新打开应用，然后下一轮再检查。
+这个目录里的工具，全部运行在**电视之外**的电脑、树莓派、NAS 或路由器上。它通过局域网 ADB 定时检查电视上的「LearnOnTV / LearnOnTV」是否还在正常运行；发现进程或前台服务缺失时，**请求**电视重新打开应用，然后下一轮再检查。
 
 它是一道“外部兜底”，不是系统级防卸载，也不能替代应用自身的保护。
 
@@ -11,7 +11,7 @@
 ### 能做的
 
 - 只读检查：应用进程是否存在、`GateService` 是否在前台、无障碍服务是否还启用。
-- 发现缺失时（电视处于唤醒状态）执行一次静默恢复：`am start -n <包名>/com.studyontv.tv.MainActivity --ez watchdog_revive true`（只拉活守护服务并退回后台，不打断已解锁的观影）。
+- 发现缺失时（电视处于唤醒状态）执行一次静默恢复：`am start -n <包名>/com.learnontv.tv.MainActivity --ez watchdog_revive true`（只拉活守护服务并退回后台，不打断已解锁的观影）。
 - 可选修复无障碍：只补齐本应用缺少的无障碍组件，保留其他应用已有的条目，删掉无意义的 `null`，并把 `accessibility_enabled` 设为 `1`（默认关闭，需显式开启）。
 - 支持 `status`（只看）、`ensure`（检查一次并最多恢复一次）、`watch`（循环执行）三种模式。
 - 可以跑在 Windows / macOS / Linux 电脑、树莓派、NAS、OpenWrt 路由器、ESP32 上。
@@ -29,7 +29,7 @@
 
 ## 二、开始前的前置条件
 
-1. 电视上已经安装「LearnOnTV / StudyOnTV」，并完成首次设置。
+1. 电视上已经安装「LearnOnTV / LearnOnTV」，并完成首次设置。
 2. 电视已开机，和看门狗所在设备在**同一个可信局域网**。
 3. 电视已开启开发者选项和网络调试（不同品牌叫“网络调试 / ADB over network / 无线调试”），并已授权这台看门狗设备的 ADB 密钥。
 4. 在电脑上先验证一次（把 IP 换成电视的）：
@@ -79,7 +79,7 @@ python scripts\device-watchdog.py ensure --serial 192.168.1.20:5555
 
 常用参数：
 
-- `--package`：默认 `com.studyontv.tv`；手机版可用 `com.studyontv.mobile`，调试包也可用 `com.studyontv.tv.debug` / `com.studyontv.mobile.debug`。
+- `--package`：默认 `com.learnontv.tv`；手机版可用 `com.learnontv.mobile`，调试包也可用 `com.learnontv.tv.debug` / `com.learnontv.mobile.debug`。
 - `--adb`：adb 可执行文件路径；不在 PATH 里时显式指定。
 - `--log-file`：可选，写入滚动 JSON 日志（1 MiB，保留两份）。
 - `--repair-accessibility`：可选，**默认关闭**。开启后，如果本应用的无障碍组件缺失，会修改系统“已启用的无障碍服务”设置。它只追加本应用组件、保留其他应用的组件、去掉 `null`；遇到含分号等不安全字符的值会拒绝写入。该设置会影响电视的辅助功能行为，请确认自己需要后再开。
@@ -92,24 +92,24 @@ python scripts\device-watchdog.py ensure --serial 192.168.1.20:5555
 
 ## 四、树莓派 / Linux 小主机（systemd）
 
-适合 7×24 小时常开的小主机。下面假设项目放在 `/opt/studyontv-watchdog`，用专用用户 `studyontv` 运行。
+适合 7×24 小时常开的小主机。下面假设项目放在 `/opt/learnontv-watchdog`，用专用用户 `learnontv` 运行。
 
 ```sh
-sudo useradd --system --home /opt/studyontv-watchdog --shell /usr/sbin/nologin studyontv
-sudo mkdir -p /opt/studyontv-watchdog
-sudo cp -a /path/to/study-on-tv/. /opt/studyontv-watchdog/
-sudo chown -R studyontv:studyontv /opt/studyontv-watchdog
+sudo useradd --system --home /opt/learnontv-watchdog --shell /usr/sbin/nologin learnontv
+sudo mkdir -p /opt/learnontv-watchdog
+sudo cp -a /path/to/study-on-tv/. /opt/learnontv-watchdog/
+sudo chown -R learnontv:learnontv /opt/learnontv-watchdog
 
-sudo cp /opt/studyontv-watchdog/deploy/watchdog/watchdog.env.example /etc/studyontv-watchdog.env
-sudo nano /etc/studyontv-watchdog.env
-sudo chmod 600 /etc/studyontv-watchdog.env
+sudo cp /opt/learnontv-watchdog/deploy/watchdog/watchdog.env.example /etc/learnontv-watchdog.env
+sudo nano /etc/learnontv-watchdog.env
+sudo chmod 600 /etc/learnontv-watchdog.env
 ```
 
-编辑 `/etc/studyontv-watchdog.env`，至少改 `SOTV_SERIAL`；`SOTV_ADB` 和 `SOTV_PYTHON` 指向系统里的真实路径：
+编辑 `/etc/learnontv-watchdog.env`，至少改 `SOTV_SERIAL`；`SOTV_ADB` 和 `SOTV_PYTHON` 指向系统里的真实路径：
 
 ```sh
 SOTV_SERIAL=192.168.1.20:5555
-SOTV_PACKAGE=com.studyontv.tv
+SOTV_PACKAGE=com.learnontv.tv
 SOTV_INTERVAL=30
 SOTV_REPAIR_ACCESSIBILITY=0
 SOTV_ADB=/usr/bin/adb
@@ -119,27 +119,27 @@ SOTV_PYTHON=/usr/bin/python3
 先以服务用户身份授权一次 ADB（电视上点“允许”）：
 
 ```sh
-sudo -u studyontv adb connect 192.168.1.20:5555
-sudo -u studyontv adb devices
+sudo -u learnontv adb connect 192.168.1.20:5555
+sudo -u learnontv adb devices
 ```
 
 安装并启动：
 
 ```sh
-sudo cp /opt/studyontv-watchdog/deploy/watchdog/linux/studyontv-watchdog.service /etc/systemd/system/
+sudo cp /opt/learnontv-watchdog/deploy/watchdog/linux/learnontv-watchdog.service /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl enable --now studyontv-watchdog
-journalctl -u studyontv-watchdog -f
+sudo systemctl enable --now learnontv-watchdog
+journalctl -u learnontv-watchdog -f
 ```
 
 停止 / 查看状态：
 
 ```sh
-sudo systemctl stop studyontv-watchdog
-systemctl status studyontv-watchdog
+sudo systemctl stop learnontv-watchdog
+systemctl status learnontv-watchdog
 ```
 
-服务通过 `deploy/watchdog/run-watchdog.sh` 启动 Python，配置全部来自环境变量文件。ADB 密钥默认在 `studyontv` 用户的 `~/.android` 下，**重装系统或换用户前先备份密钥**。
+服务通过 `deploy/watchdog/run-watchdog.sh` 启动 Python，配置全部来自环境变量文件。ADB 密钥默认在 `learnontv` 用户的 `~/.android` 下，**重装系统或换用户前先备份密钥**。
 
 ---
 
@@ -158,7 +158,7 @@ sh deploy/watchdog/macos/install-launchd.sh 192.168.1.20:5555 \
   "$(command -v python3)" "$(command -v adb)" 0
 ```
 
-最后一个参数 `0` / `1` 表示是否开启 `--repair-accessibility`。日志写在 `~/Library/Logs/StudyOnTV/watchdog.log`。安装脚本会检查 Python 3.10+ 和路径是否为绝对路径；项目目录必须保留在原位。
+最后一个参数 `0` / `1` 表示是否开启 `--repair-accessibility`。日志写在 `~/Library/Logs/LearnOnTV/watchdog.log`。安装脚本会检查 Python 3.10+ 和路径是否为绝对路径；项目目录必须保留在原位。
 
 卸载（保留 ADB 密钥和日志）：
 
@@ -220,10 +220,10 @@ docker compose down
 把三个文件放到路由器上：
 
 ```sh
-scp deploy/watchdog/openwrt/watchdog.sh root@192.168.1.1:/usr/libexec/studyontv-watchdog.sh
-scp deploy/watchdog/openwrt/studyontv-watchdog.init root@192.168.1.1:/etc/init.d/studyontv-watchdog
-scp deploy/watchdog/openwrt/studyontv-watchdog.config root@192.168.1.1:/etc/config/studyontv-watchdog
-ssh root@192.168.1.1 'chmod 755 /usr/libexec/studyontv-watchdog.sh /etc/init.d/studyontv-watchdog'
+scp deploy/watchdog/openwrt/watchdog.sh root@192.168.1.1:/usr/libexec/learnontv-watchdog.sh
+scp deploy/watchdog/openwrt/learnontv-watchdog.init root@192.168.1.1:/etc/init.d/learnontv-watchdog
+scp deploy/watchdog/openwrt/learnontv-watchdog.config root@192.168.1.1:/etc/config/learnontv-watchdog
+ssh root@192.168.1.1 'chmod 755 /usr/libexec/learnontv-watchdog.sh /etc/init.d/learnontv-watchdog'
 ```
 
 先在路由器上手动验证（电视上点“允许”）：
@@ -231,21 +231,21 @@ ssh root@192.168.1.1 'chmod 755 /usr/libexec/studyontv-watchdog.sh /etc/init.d/s
 ```sh
 ssh root@192.168.1.1
 adb connect 192.168.1.20:5555
-SOTV_SERIAL=192.168.1.20:5555 sh /usr/libexec/studyontv-watchdog.sh status
+SOTV_SERIAL=192.168.1.20:5555 sh /usr/libexec/learnontv-watchdog.sh status
 ```
 
 确认输出 JSON 正常后，改 UCI 配置并启用：
 
 ```sh
-uci set studyontv-watchdog.main.enabled='1'
-uci set studyontv-watchdog.main.serial='192.168.1.20:5555'
-uci set studyontv-watchdog.main.package='com.studyontv.tv'
-uci set studyontv-watchdog.main.interval='30'
-uci set studyontv-watchdog.main.repair_accessibility='0'
-uci commit studyontv-watchdog
-/etc/init.d/studyontv-watchdog enable
-/etc/init.d/studyontv-watchdog start
-logread -f | grep -i studyontv
+uci set learnontv-watchdog.main.enabled='1'
+uci set learnontv-watchdog.main.serial='192.168.1.20:5555'
+uci set learnontv-watchdog.main.package='com.learnontv.tv'
+uci set learnontv-watchdog.main.interval='30'
+uci set learnontv-watchdog.main.repair_accessibility='0'
+uci commit learnontv-watchdog
+/etc/init.d/learnontv-watchdog enable
+/etc/init.d/learnontv-watchdog start
+logread -f | grep -i learnontv
 ```
 
 说明：
@@ -291,7 +291,7 @@ cp config.example.json config.json
   "wifi_password": "WiFi密码",
   "tv_host": "192.168.1.20",
   "tv_port": 5555,
-  "package": "com.studyontv.tv",
+  "package": "com.learnontv.tv",
   "interval": 30,
   "repair_accessibility": false
 }
@@ -334,10 +334,10 @@ mpremote reset
 ## 九、安全与隐私
 
 1. **只在可信局域网使用。** 不要把 ADB 的 5555 端口暴露到公网，也不要在路由器上做端口映射/UPnP 放行。
-2. **密钥就是密码。** `auth.json`、`adbkey`、`adbkey.pub`、`.env`、`/etc/studyontv-watchdog.env` 都属于敏感文件；不要提交到 Git、不要发截图、不要上传网盘。丢失密钥后应在电视的“已授权的调试设备”里移除旧密钥，再重新授权。
+2. **密钥就是密码。** `auth.json`、`adbkey`、`adbkey.pub`、`.env`、`/etc/learnontv-watchdog.env` 都属于敏感文件；不要提交到 Git、不要发截图、不要上传网盘。丢失密钥后应在电视的“已授权的调试设备”里移除旧密钥，再重新授权。
 3. **无障碍修复默认关闭。** `--repair-accessibility` / `repair_accessibility` 会修改电视的系统无障碍设置；虽然只追加本应用组件并保留其他组件，但仍属于系统级变更，可能影响其他辅助功能应用。除非确实需要，否则保持 `0` / `false`。
 4. **看门狗本身也有权限。** 能执行 ADB 的人可以读取电视界面、安装应用、执行 shell 命令。请把运行看门狗的电脑/树莓派/NAS 也当作敏感设备管理。
-5. 不需要时及时停用：`systemctl stop`、`launchctl bootout`、`docker compose down`、`/etc/init.d/studyontv-watchdog stop`，或断开 ESP32 电源。
+5. 不需要时及时停用：`systemctl stop`、`launchctl bootout`、`docker compose down`、`/etc/init.d/learnontv-watchdog stop`，或断开 ESP32 电源。
 
 ---
 
@@ -347,7 +347,7 @@ mpremote reset
 - 检查间隔、睡眠判断、前台服务判断、无障碍条目格式等阈值与行为都依赖厂商固件；本代码只保证“本机发现缺失时请求恢复，并在下一轮复核”。
 - 睡眠/待机判断依赖 `dumpsys power` 的输出。电视处于待机、关机或电源状态无法识别时，自动恢复会被跳过，避免半夜把电视点亮。
 - 前台服务判断依赖 `dumpsys activity services` 中 `GateService` 附近的 `isForeground=true`；厂商定制可能改变输出格式。
-- 无障碍条目的写法可能是全名，也可能是 `包名/.类名` 缩写；目前 OpenWrt 脚本对主包 `com.studyontv.tv` 同时识别两种写法，其他包名/调试包请先用 `status` 核实。
+- 无障碍条目的写法可能是全名，也可能是 `包名/.类名` 缩写；目前 OpenWrt 脚本对主包 `com.learnontv.tv` 同时识别两种写法，其他包名/调试包请先用 `status` 核实。
 - 本仓库的 OpenWrt 脚本和 ESP32 代码**尚未在真实路由器和真实 ESP32 上验证**；请先用 `status` 模式观察，再开启 `ensure`/`watch`。
 - 如果电视固件在重启后关闭网络 ADB，任何外部看门狗都无法自动恢复，除非另有能重新打开 ADB 的机制（例如厂商提供的开机调试设置）。这是本方案最大的硬边界。
 
@@ -359,7 +359,7 @@ mpremote reset
 | --- | --- |
 | 电脑（跨平台） | `scripts/device-watchdog.py` |
 | 通用启动器 | `deploy/watchdog/run-watchdog.sh` + `watchdog.env.example` |
-| 树莓派 / Linux | `deploy/watchdog/linux/studyontv-watchdog.service` |
+| 树莓派 / Linux | `deploy/watchdog/linux/learnontv-watchdog.service` |
 | macOS | `deploy/watchdog/macos/install-launchd.sh` |
 | NAS | `deploy/watchdog/docker/compose.yaml` |
 | OpenWrt | `deploy/watchdog/openwrt/` |

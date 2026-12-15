@@ -6,7 +6,7 @@
 
 - 所有公网外联入口（在线更新、应用内安装、在线题库市场、节假日同步、云端 AI 出题/批改、云端语音朗读、崩溃上报）必须首先经过 `LocalOnlyGuard` 检查。
 - 在 Local-Only 模式下：
-  - 仅允许连接**家庭私有局域网 IP**（如本地 Ollama、家庭多台 StudyOnTV 间同步、局域网家长后台）；
+  - 仅允许连接**家庭私有局域网 IP**（如本地 Ollama、家庭多台 LearnOnTV 间同步、局域网家长后台）；
   - 备份恢复必须调用 `sanitizeKvValueForLocalOnly` / `sanitizeBankAutomationForLocalOnly`，防止恢复普通版备份后意外带入公网接口地址。
 
 ## 2. 局域网 SSRF 与私有地址校验
@@ -31,5 +31,5 @@
 ## 5. 家长端独立 App（`:parent`）红线
 
 - `:parent` 面向家长日常主力手机，**绝不引入杀软敏感权限**：`AndroidManifest.xml` 仅允许 `INTERNET` 与 `ACCESS_NETWORK_STATE`。
-- 无线 ADB（`TCP:5555`）仅限连接私有局域网 IP；推送的临时 APK 在 `finally` 中强制清理 `/data/local/tmp/studyontv-install.apk`；装机完成后明确提醒家长关闭电视 ADB 调试开关。
+- 无线 ADB（`TCP:5555`）仅限连接私有局域网 IP；推送的临时 APK 在 `finally` 中强制清理 `/data/local/tmp/learnontv-install.apk`；装机完成后明确提醒家长关闭电视 ADB 调试开关。
 - 修改电视无障碍列表（`enabled_accessibility_services`）必须与现有值做**非破坏性并集**，并校验合法组件字符集防命令注入，绝不覆盖用户既有的 TalkBack 或电视语音助手。

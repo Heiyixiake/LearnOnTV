@@ -46,7 +46,7 @@
 adb connect 192.168.1.100:5555     # 换成电视 IP
 adb devices                        # 出现 device 才算成功
 adb install -r LearnOnTV-TV.apk
-adb shell monkey -p com.studyontv.tv -c android.intent.category.LAUNCHER 1
+adb shell monkey -p com.learnontv.tv -c android.intent.category.LAUNCHER 1
 ```
 
 ## 五、家长管理后台

@@ -16,7 +16,7 @@
 
 ## 本项目的外部恢复工具
 
-[`scripts/device-watchdog.py`](../scripts/device-watchdog.py) 使用 Python 3.10+ 标准库，支持 Windows、macOS、Linux。它针对 StudyOnTV 检查进程和实际前台服务，不清理其他应用。
+[`scripts/device-watchdog.py`](../scripts/device-watchdog.py) 使用 Python 3.10+ 标准库，支持 Windows、macOS、Linux。它针对 LearnOnTV 检查进程和实际前台服务，不清理其他应用。
 
 前提：已经完成 App 首次设置，电脑/NAS 已安装 Python 和 ADB，电视已开启并授权局域网 ADB。仅在可信局域网使用，不做公网端口转发。
 
@@ -52,7 +52,7 @@ Windows 示例（ADB 不在 PATH 时）：
 python E:\study-on-tv\scripts\device-watchdog.py watch --serial 192.168.1.20:5555 --adb "C:\Android\platform-tools\adb.exe" --repair-accessibility
 ```
 
-手机/平板包使用 `--package com.studyontv.mobile`；测试包分别为 `com.studyontv.tv.debug`、`com.studyontv.mobile.debug`。
+手机/平板包使用 `--package com.learnontv.mobile`；测试包分别为 `com.learnontv.tv.debug`、`com.learnontv.mobile.debug`。
 
 ## 检查与恢复边界
 
@@ -73,7 +73,7 @@ python E:\study-on-tv\scripts\device-watchdog.py watch --serial 192.168.1.20:555
 | --- | --- | --- |
 | Windows | `windows/install-task.ps1` | 注册当前用户登录时启动的计划任务；`-Uninstall` 移除 |
 | macOS | `macos/install-launchd.sh` | 当前用户 LaunchAgent，`--uninstall` 移除 |
-| 树莓派 / Linux | `linux/studyontv-watchdog.service` + `watchdog.env.example` | systemd 服务，配置走环境变量文件 |
+| 树莓派 / Linux | `linux/learnontv-watchdog.service` + `watchdog.env.example` | systemd 服务，配置走环境变量文件 |
 | NAS | `docker/compose.yaml` | 必须持久化 `/root/.android` 里的 ADB 密钥 |
 | OpenWrt 路由器 | `openwrt/` | procd + UCI；需要固件已提供 `adb` 与 `timeout` |
 | ESP32 / ESP8266（MicroPython） | `esp32/` | 自带最小 ADB 客户端，仅支持传统 TCP ADB |

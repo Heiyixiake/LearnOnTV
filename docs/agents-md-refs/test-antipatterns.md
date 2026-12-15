@@ -1,6 +1,6 @@
 # 测试反模式清单（Test Anti-Patterns）
 
-> 借鉴自 `stablyai/orca`，针对 StudyOnTV（Kotlin JVM 单测 + Android 仪器回归 + `parent-ui` Node 测试）定制。
+> 借鉴自 `stablyai/orca`，针对 LearnOnTV（Kotlin JVM 单测 + Android 仪器回归 + `parent-ui` Node 测试）定制。
 
 ## 核心原则
 

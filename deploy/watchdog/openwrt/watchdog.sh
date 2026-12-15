@@ -4,19 +4,19 @@
 set -u
 MODE=${1:-watch}
 SERIAL=${SOTV_SERIAL:-}
-PKG=${SOTV_PACKAGE:-com.studyontv.tv}
+PKG=${SOTV_PACKAGE:-com.learnontv.tv}
 ADB=${SOTV_ADB:-/usr/bin/adb}
 INTERVAL=${SOTV_INTERVAL:-30}
 REPAIR=${SOTV_REPAIR_ACCESSIBILITY:-0}
 LIMIT=${SOTV_TIMEOUT:-10}
 case "$MODE" in watch|ensure|status) ;; *) printf '%s\n' 'Invalid mode' >&2; exit 1 ;; esac
-case "$PKG" in com.studyontv.tv|com.studyontv.mobile|com.studyontv.tv.debug|com.studyontv.mobile.debug) ;; *) printf '%s\n' 'Unsupported package' >&2; exit 1 ;; esac
+case "$PKG" in com.learnontv.tv|com.learnontv.mobile|com.learnontv.tv.debug|com.learnontv.mobile.debug) ;; *) printf '%s\n' 'Unsupported package' >&2; exit 1 ;; esac
 printf '%s' "$SERIAL" | grep -Eq '^[A-Za-z0-9_.-]+:[0-9]+$' || { printf '%s\n' 'Set SOTV_SERIAL to an IPv4/hostname:port target' >&2; exit 1; }
 case "$INTERVAL:$LIMIT:$REPAIR" in *[!0-9:]*|'') printf '%s\n' 'Invalid numeric settings' >&2; exit 1 ;; esac
 [ "$INTERVAL" -ge 10 ] && [ "$INTERVAL" -le 3600 ] && [ "$LIMIT" -ge 1 ] && [ "$LIMIT" -le 30 ] || { printf '%s\n' 'Interval must be 10..3600 and timeout 1..30 seconds' >&2; exit 1; }
 [ "$REPAIR" = 0 ] || [ "$REPAIR" = 1 ] || exit 1
 command -v "$ADB" >/dev/null 2>&1 && command -v timeout >/dev/null 2>&1 || { printf '%s\n' 'Install adb and timeout on this router first' >&2; exit 1; }
-COMPONENT="$PKG/com.studyontv.tv.WatchAccessibilityService"
+COMPONENT="$PKG/com.learnontv.tv.WatchAccessibilityService"
 adb_run() { timeout "$LIMIT" "$ADB" -s "$SERIAL" "$@" 2>/dev/null; }
 report() {
     printf '{"ok":%s,"serial":"%s","status":"%s","process":%s,"service":%s,"accessibility":%s,"action":"%s"}\n' \
@@ -38,7 +38,7 @@ check_once() {
     elif adb_run shell ps | awk -v pkg="$PKG" '$NF==pkg { found=1 } END { exit !found }'; then PROCESS=true; fi
     SERVICES=$(adb_run shell "dumpsys activity services $PKG") || { report false service_unavailable none; return 2; }
     if [ "$PROCESS" = true ] && printf '%s\n' "$SERVICES" | awk -v pkg="$PKG" '
-        /ServiceRecord\{/ { active=(index($0,pkg "/com.studyontv.tv.GateService") || index($0,pkg "/.GateService")) }
+        /ServiceRecord\{/ { active=(index($0,pkg "/com.learnontv.tv.GateService") || index($0,pkg "/.GateService")) }
         active && /isForeground=true/ { found=1 }
         END { exit !found }'; then SERVICE=true; fi
     CURRENT=$(adb_run shell 'settings get secure enabled_accessibility_services') || { report false accessibility_unavailable none; return 2; }
@@ -59,7 +59,7 @@ check_once() {
         ACTION=restore_accessibility
     fi
     if [ "$PROCESS" = false ] || [ "$SERVICE" = false ]; then
-        OUTPUT=$(adb_run shell "am start -n $PKG/com.studyontv.tv.MainActivity --ez watchdog_revive true") || { report false start_failed "$ACTION"; return 2; }
+        OUTPUT=$(adb_run shell "am start -n $PKG/com.learnontv.tv.MainActivity --ez watchdog_revive true") || { report false start_failed "$ACTION"; return 2; }
         if printf '%s' "$OUTPUT" | grep -Eqi 'Error:|Permission Denial|Exception'; then report false start_rejected "$ACTION"; return 2; fi
         ACTION=start_application
     fi

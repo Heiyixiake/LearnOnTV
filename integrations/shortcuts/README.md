@@ -89,7 +89,7 @@
 - **在外**：快捷指令无法直接访问家里的局域网地址，需要自己搭一条私有通道，例如 WireGuard、Tailscale 或 Cloudflare Tunnel。把 URL 换成隧道提供的地址即可，例如：
 
   ```text
-  https://studyontv.example.com/api/remote
+  https://learnontv.example.com/api/remote
   ```
 
   使用 Tailscale 时也可以直接用设备的 MagicDNS 名称。不要把 `8099` 端口直接映射到公网，也不要在路由器上做端口转发。

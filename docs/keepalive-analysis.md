@@ -70,12 +70,12 @@
 | --- | --- |
 | Windows `windows/install-task.ps1` | 已装 Python 3.10+ 与 platform-tools；注册"当前用户登录时"启动的计划任务 → 需要该用户保持登录 |
 | macOS `macos/install-launchd.sh` | 同上，LaunchAgent 以当前用户运行，需用户已登录 |
-| 树莓派 / Linux systemd | `android-tools-adb` + Python 3.10+；`/etc/studyontv-watchdog.env` 配 `SOTV_SERIAL`；以服务用户身份**授权过一次** ADB |
+| 树莓派 / Linux systemd | `android-tools-adb` + Python 3.10+；`/etc/learnontv-watchdog.env` 配 `SOTV_SERIAL`；以服务用户身份**授权过一次** ADB |
 | NAS docker | 必须把 `/root/.android`（ADB 私钥）持久化到卷，否则容器重建后变 `unauthorized` |
 | OpenWrt | 固件自带 `adb` 与 `timeout`（多数官方固件没有，需自编译）；procd + UCI |
 | ESP32/ESP8266 | MicroPython + 自带最小 ADB 客户端；**仅传统 TCP ADB**，不支持 Android 11+ 无线调试配对码/TLS；需 `provision.py` 生成独立密钥 |
 
-共同前提：电视已完成首配、与主机在同一可信局域网、**局域网 ADB 已开启并已授权该主机密钥**。工具只做 `dumpsys` 只读检查 + `am start -n <包>/com.studyontv.tv.MainActivity`，不启用 ADB、不重启、不改厂商设置（`scripts/device-watchdog.py:150-175`）。
+共同前提：电视已完成首配、与主机在同一可信局域网、**局域网 ADB 已开启并已授权该主机密钥**。工具只做 `dumpsys` 只读检查 + `am start -n <包>/com.learnontv.tv.MainActivity`，不启用 ADB、不重启、不改厂商设置（`scripts/device-watchdog.py:150-175`）。
 
 ### B2 重启后网络 ADB 被关闭时，外部设备有合法手段恢复吗
 
@@ -191,7 +191,7 @@
 
 ### E2 需要用户提供的证据
 
-`adb shell appops get com.studyontv.tv SYSTEM_ALERT_WINDOW`；`adb shell appops get com.studyontv.tv GET_USAGE_STATS`；`adb shell settings get secure enabled_accessibility_services` 与 `accessibility_enabled`；`adb shell dumpsys window | grep -i "2038\|OVERLAY"`；权限页截图；`Build.VERSION.RELEASE` / `SDK_INT` / `ro.product.model` / `ro.build.version.incremental`；`adb logcat -s StudyOnTV-Gate` 里 `addView` 的异常类型（`GateOverlay.kt:154-158` 已把 `window=… className: message` 写进 `lastError`）；面板导出的 zip（`Diag.export` 已含 `device.json` + `monitor`）。
+`adb shell appops get com.learnontv.tv SYSTEM_ALERT_WINDOW`；`adb shell appops get com.learnontv.tv GET_USAGE_STATS`；`adb shell settings get secure enabled_accessibility_services` 与 `accessibility_enabled`；`adb shell dumpsys window | grep -i "2038\|OVERLAY"`；权限页截图；`Build.VERSION.RELEASE` / `SDK_INT` / `ro.product.model` / `ro.build.version.incremental`；`adb logcat -s LearnOnTV-Gate` 里 `addView` 的异常类型（`GateOverlay.kt:154-158` 已把 `window=… className: message` 写进 `lastError`）；面板导出的 zip（`Diag.export` 已含 `device.json` + `monitor`）。
 
 ---
 
@@ -233,7 +233,7 @@ SyncAdapter 不是"自启动"，而是"由系统主动 bind"：`ContentResolver.
 
 ## H. 通知监听复活通道（下一版已实现，未发布）
 
-实现：`app/native/app/src/main/java/com/studyontv/tv/RevivalListener.kt`，清单里注册为 `NotificationListenerService`。**不读取、不保存、不上传任何通知内容**，只用系统对监听服务的绑定生命周期。
+实现：`app/native/app/src/main/java/com/learnontv/tv/RevivalListener.kt`，清单里注册为 `NotificationListenerService`。**不读取、不保存、不上传任何通知内容**，只用系统对监听服务的绑定生命周期。
 
 链路：
 
@@ -250,7 +250,7 @@ SyncAdapter 不是"自启动"，而是"由系统主动 bind"：`ContentResolver.
 授权：系统设置里的「通知使用权」；电视上常被裁剪，没有入口时用一次性 ADB：
 
 ```sh
-adb shell cmd notification allow_listener com.studyontv.tv/com.studyontv.tv.RevivalListener
+adb shell cmd notification allow_listener com.learnontv.tv/com.learnontv.tv.RevivalListener
 ```
 
 边界（必须如实告知家长）：
@@ -262,7 +262,7 @@ adb shell cmd notification allow_listener com.studyontv.tv/com.studyontv.tv.Revi
 
 诊断：家长面板「后台保活」新增「通知监听复活」一行；`/api/device` 的 `monitor` 增加 `notificationListener`（已授权）与 `notificationListenerConnected`（当前已连接）。
 
-模拟器验证（2026-11-10，Android 16 TV，API 36）：`adb shell am force-stop com.studyontv.tv.debug` 后系统重新绑定 `RevivalListener`，进程在数秒内恢复，`GateService` 重新成为前台服务；logcat 里可见 `NotificationListeners: binding …/RevivalListener` 与 `StudyOnTV-Revival: created / recovery done: gate running (gate=true)`。厂商固件是否同样重绑仍需在 #120 等真机复测。
+模拟器验证（2026-11-10，Android 16 TV，API 36）：`adb shell am force-stop com.learnontv.tv.debug` 后系统重新绑定 `RevivalListener`，进程在数秒内恢复，`GateService` 重新成为前台服务；logcat 里可见 `NotificationListeners: binding …/RevivalListener` 与 `LearnOnTV-Revival: created / recovery done: gate running (gate=true)`。厂商固件是否同样重绑仍需在 #120 等真机复测。
 
 ---
 
