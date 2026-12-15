@@ -109,7 +109,12 @@
     } else {
       var qr = window.qrcode(0, 'M'); qr.addData(lanUrl); qr.make(); $('pairQr').innerHTML = qr.createImgTag(8, 8);
     }
+    // 电视端不少机型 WebView 较旧（如 Chromium 83），无法正确渲染 React 管理面板；电视上只保留扫码引导
+    var openLocal = $('pairOpenLocal');
+    if (openLocal && app.isTv && app.isTv()) openLocal.style.display = 'none';
     app.focusDefault();
+    // 页面已渲染：通知原生淡入，避免密码页切过来时露出首帧空白
+    app.nativeCall('pageReady');
   }
 
   function openLocalAdmin() {

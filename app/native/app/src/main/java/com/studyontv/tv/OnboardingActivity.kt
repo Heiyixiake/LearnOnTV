@@ -2,6 +2,7 @@ package com.studyontv.tv
 
 import android.app.Activity
 import android.content.Intent
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Build
@@ -43,6 +44,7 @@ class OnboardingActivity : Activity() {
         DeviceRuntime.ensure(this)
         if (tv) requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         val p = TvUi.palette(this)
+        window.setBackgroundDrawable(ColorDrawable(p.bg))
         window.decorView.setBackgroundColor(p.bg)
 
         // 左侧：标题、当前状态、操作

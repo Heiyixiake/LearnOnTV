@@ -2,13 +2,16 @@ package com.studyontv.tv
 
 import android.app.Activity
 import android.content.Intent
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.text.InputType
 import android.view.KeyEvent
 import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
@@ -26,6 +29,10 @@ class ParentActivity : Activity() {
     private var showingWeb = false
     private var pendingFileCallback: ValueCallback<Array<Uri>>? = null
     private var awaitingFileChooser = false
+    private var loadingOverlay: View? = null
+    private var overlayRevealing = false
+    private var revealRunnable: Runnable? = null
+    private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private val remote = RemoteKeys { }
 
     override fun attachBaseContext(newBase: android.content.Context) {
@@ -35,6 +42,8 @@ class ParentActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         DeviceRuntime.ensure(this)
+        // 窗口默认背景来自浅色 Material 主题，先换成应用当前配色，Activity 切换时不露白底
+        window.setBackgroundDrawable(ColorDrawable(TvUi.background(this)))
         initialSetup = !AdminAuth.configured(this)
         if (!initialSetup && AdminAuth.recentlyVerified()) { verified = true; connection() }
         else form(initialSetup)
@@ -49,6 +58,14 @@ class ParentActivity : Activity() {
         pendingFileCallback = null
         awaitingFileChooser = false
         showingWeb = false
+        revealRunnable?.let { mainHandler.removeCallbacks(it) }
+        revealRunnable = null
+        loadingOverlay?.let {
+            it.animate().cancel()
+            (it.parent as? android.view.ViewGroup)?.removeView(it)
+        }
+        loadingOverlay = null
+        overlayRevealing = false
         val old = web ?: return
         web = null
         (old.parent as? android.view.ViewGroup)?.removeView(old)
@@ -153,28 +170,80 @@ class ParentActivity : Activity() {
         // 权限设置 / 修改密码 / 返回答题都放在网页里，方便遥控器在同一个页面里移动焦点
         currentFocus?.let { (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).hideSoftInputFromWindow(it.windowToken, 0) }
         releaseWeb()
+        val background = TvUi.background(this)
+        val stage = FrameLayout(this).apply { setBackgroundColor(background) }
+        // 先放同色加载层盖住 WebView：等页面真正渲染完成后再淡出，避免"输入密码后闪一下白屏"
+        val loading = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = android.view.Gravity.CENTER
+            setBackgroundColor(background)
+            isClickable = true
+            addView(ProgressBar(this@ParentActivity).apply { isIndeterminate = true },
+                LinearLayout.LayoutParams(dp(44), dp(44)))
+            addView(TextView(this@ParentActivity).apply {
+                text = getString(R.string.parent_loading_panel)
+                textSize = 16f
+                setTextColor(TvUi.muted(this@ParentActivity))
+            }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(16) })
+        }
+        stage.addView(loading, FrameLayout.LayoutParams(-1, -1))
+        setContentView(stage)
+        loadingOverlay = loading
+        overlayRevealing = false
         val shell = WebShell(this).apply {
             onShowFileChooser = { cb, params -> openFileChooser(cb, params) }
+            onPageFinished = { revealWeb() }
         }
-        val created = shell.createOrNull(Prefs.localBase(this) + "#/pair")
-        if (created == null) {
-            setContentView(WebShell.buildUnavailableView(
-                context = this,
-                title = getString(R.string.webview_missing_pair_title),
-                onRetry = { connection() },
-                onExit = { finish() }
-            ))
-            return
+        // 让加载层先画出第一帧，再在它背后创建并加载 WebView
+        mainHandler.post {
+            if (isFinishing || isDestroyed || loadingOverlay !== loading) return@post
+            val created = shell.createOrNull(Prefs.localBase(this) + "#/pair")
+            if (created == null) {
+                loadingOverlay = null
+                setContentView(WebShell.buildUnavailableView(
+                    context = this,
+                    title = getString(R.string.webview_missing_pair_title),
+                    onRetry = { connection() },
+                    onExit = { finish() }
+                ))
+                return@post
+            }
+            created.addJavascriptInterface(DeviceBridge(this, true, created), "SOTVNative")
+            web = created
+            showingWeb = true
+            // 插入到加载层下方（index 0），页面在遮罩后完成首帧渲染
+            stage.addView(created, 0, FrameLayout.LayoutParams(-1, -1))
+            created.requestFocus()
+            // 兜底：页面没有回报 pageReady（旧缓存 / 脚本异常）时也要揭开遮罩
+            val fallback = Runnable { revealWeb() }
+            revealRunnable = fallback
+            mainHandler.postDelayed(fallback, 3500L)
         }
-        created.addJavascriptInterface(DeviceBridge(this, true, created), "SOTVNative")
-        web = created
-        showingWeb = true
-        setContentView(created)
-        created.requestFocus()
+    }
+
+    /** 由 #/pair 页面脚本（或 onPageFinished）回调：页面已渲染，淡出加载遮罩 */
+    internal fun onWebReady() = revealWeb()
+
+    private fun revealWeb() {
+        val overlay = loadingOverlay ?: return
+        if (overlayRevealing) return
+        overlayRevealing = true
+        revealRunnable?.let { mainHandler.removeCallbacks(it) }
+        revealRunnable = null
+        overlay.animate().alpha(0f).setDuration(180L).withEndAction {
+            if (loadingOverlay === overlay) loadingOverlay = null
+            overlayRevealing = false
+            (overlay.parent as? android.view.ViewGroup)?.removeView(overlay)
+        }.start()
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (MainActivity.isPowerKey(event.keyCode)) return super.dispatchKeyEvent(event)
+        if (loadingOverlay != null && event.keyCode == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_DOWN) {
+            startActivity(Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP))
+            finish()
+            return true
+        }
         val view = web
         if (showingWeb && view != null) {
             val url = view.url.orEmpty()

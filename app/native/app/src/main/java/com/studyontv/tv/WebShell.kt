@@ -21,6 +21,8 @@ class WebShell(private val context: Context) {
 
     var onBackPressed: (() -> Unit)? = null
     var onShowFileChooser: ((ValueCallback<Array<Uri>>, WebChromeClient.FileChooserParams) -> Boolean)? = null
+    /** 页面加载完成回调（用于家长验证页揭开过渡遮罩） */
+    var onPageFinished: (() -> Unit)? = null
 
     @SuppressLint("SetJavaScriptEnabled")
     fun create(url: String): WebView {
@@ -56,7 +58,9 @@ class WebShell(private val context: Context) {
         s.minimumLogicalFontSize = 1
         s.useWideViewPort = true
         s.loadWithOverviewMode = false
-        s.userAgentString = s.userAgentString + " StudyOnTV/0.1 (AndroidTV)"
+        // 区分电视 / 手机外壳：网页 head 里的早期脚本据此在首帧前切到 TV 样式，避免加载瞬间闪浅色背景
+        val shellTag = if (BuildConfig.FLAVOR == "tv") "LearnOnTV-TV" else "LearnOnTV-Mobile"
+        s.userAgentString = s.userAgentString + " StudyOnTV/0.1 ($shellTag)"
 
         web.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
@@ -79,6 +83,7 @@ class WebShell(private val context: Context) {
                     Diag.info("Startup", "webFirstPaint=${elapsed}ms")
                 }
                 super.onPageFinished(view, finishedUrl)
+                onPageFinished?.invoke()
             }
         }
         web.webChromeClient = object : WebChromeClient() {

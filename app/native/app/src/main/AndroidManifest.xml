@@ -59,7 +59,7 @@
         android:icon="@drawable/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen"
+        android:theme="@style/AppTheme"
         android:usesCleartextTraffic="true">
 
         <activity
@@ -100,7 +100,7 @@
             android:launchMode="singleTask"
             android:screenOrientation="unspecified"
             android:taskAffinity="com.studyontv.tv.gate"
-            android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" />
+            android:theme="@style/AppTheme" />
 
         <activity android:name=".EducationalVideoActivity" android:exported="false" android:configChanges="orientation|screenSize" />
 
@@ -117,14 +117,14 @@
             android:excludeFromRecents="true"
             android:launchMode="singleInstance"
             android:screenOrientation="unspecified"
-            android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" />
+            android:theme="@style/AppTheme" />
 
         <activity
             android:name=".OnboardingActivity"
             android:configChanges="orientation|screenSize|keyboardHidden|navigation"
             android:screenOrientation="unspecified" />
 
-        <activity android:name=".ParentActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ParentActivity" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden|navigation" android:windowSoftInputMode="adjustResize" />
 
         <service
             android:name=".GateService"

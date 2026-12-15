@@ -86,6 +86,7 @@
     <string name="parent_hint_confirm_pwd">再次输入密码</string>
     <string name="parent_err_pwd_mismatch">密码需要 6–64 位，两次输入须一致</string>
     <string name="parent_btn_verifying">正在验证…</string>
+    <string name="parent_loading_panel">正在打开家长管理…</string>
     <string name="parent_btn_save_pwd">保存密码</string>
     <string name="parent_btn_verify_open">验证并打开连接页</string>
     <string name="parent_err_wrong_pwd">密码错误，连续错误 5 次后需等待一分钟</string>

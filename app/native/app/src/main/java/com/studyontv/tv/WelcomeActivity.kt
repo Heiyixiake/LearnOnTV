@@ -2,6 +2,7 @@ package com.studyontv.tv
 
 import android.app.Activity
 import android.content.Intent
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.view.KeyEvent
 import android.webkit.WebView
@@ -25,6 +26,7 @@ class WelcomeActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         DeviceRuntime.ensure(this)
+        window.setBackgroundDrawable(ColorDrawable(TvUi.background(this)))
         val created = WebShell(this).createOrNull(Prefs.localBase(this) + "#/welcome")
         if (created == null) {
             setContentView(

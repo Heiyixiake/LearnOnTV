@@ -3,6 +3,7 @@ package com.studyontv.tv
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
+import android.graphics.drawable.ColorDrawable
 import android.media.AudioManager
 import android.os.Bundle
 import android.view.KeyEvent
@@ -38,6 +39,8 @@ open class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // 主题默认窗口底色偏白，进入页面先换成当前主题色，避免 Activity 切换时闪白
+        window.setBackgroundDrawable(ColorDrawable(TvUi.background(this)))
         // 答题页与全屏学习页固定用媒体流响应音量键，避免朗读切备用流时系统转调无障碍/闹钟音量（#209）
         volumeControlStream = AudioManager.STREAM_MUSIC
         // 进程被杀 / 升级后先恢复上次遗留的媒体流静音，避免电视一直无声（issue #116）。

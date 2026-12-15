@@ -25,6 +25,13 @@ open class DeviceBridge(protected val activity: Activity, private val connection
     @JavascriptInterface
     fun apiToken(): String = AdminAuth.deviceToken
 
+    /** 连接页 (#/pair) 首次渲染完成：通知家长验证 Activity 淡入页面 */
+    @JavascriptInterface
+    fun pageReady() {
+        if (!connectionAllowed) return
+        activity.runOnUiThread { (activity as? ParentActivity)?.onWebReady() }
+    }
+
     /** 连接页（家长已验证）里的按钮：权限设置 / 修改密码 */
     @JavascriptInterface
     fun openPermissions() {
