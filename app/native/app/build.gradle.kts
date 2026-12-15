@@ -19,8 +19,8 @@ android {
         minSdk = 21          // Android 5.0
         targetSdk = 34
         testInstrumentationRunner = "com.studyontv.tv.RegressionInstrumentation"
-        versionCode = 76
-        versionName = "0.6.8"
+        versionCode = 77
+        versionName = "0.6.9"
         // 带电视桌面的包在 desktop 这个 buildType 里改成 true
         buildConfigField("boolean", "DESKTOP", "false")
         // 仅本地隐私版（EU Local-Only，Issue #175）：通过 -PlocalOnly=true 构建，彻底关闭一切公网连接与上报
@@ -64,7 +64,9 @@ android {
     buildTypes {
         debug {
             isMinifyEnabled = false
-            applicationIdSuffix = ".debug"
+            // 注意：不要加 applicationIdSuffix = ".debug"。
+            // CI 发布到 build-latest 的三端 APK 都是 debug 构建，家长端无线 ADB 授权
+            // 与面板里写死的包名（com.studyontv.tv / com.studyontv.mobile）必须与安装包一致。
         }
         release {
             isMinifyEnabled = false

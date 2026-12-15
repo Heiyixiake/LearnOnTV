@@ -50,7 +50,9 @@ android {
     buildTypes {
         debug {
             isMinifyEnabled = false
-            applicationIdSuffix = ".debug"
+            // 注意：不要加 applicationIdSuffix = ".debug"。
+            // CI 发布到 build-latest 的三端 APK 都是 debug 构建，家长端无线 ADB 授权
+            // 与面板里写死的包名（com.studyontv.tv / com.studyontv.mobile）必须与安装包一致。
         }
         release {
             isMinifyEnabled = false
