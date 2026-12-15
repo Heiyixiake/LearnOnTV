@@ -171,7 +171,8 @@ object SpeechReader {
         }
     }
 
-    fun defaultLanguage(): String = normalizeLanguageTag(Locale.getDefault().toLanguageTag())
+    /** 中文版默认朗读语言固定为 zh-CN，不再读取系统语言（题目自带的 language 仍优先）。 */
+    fun defaultLanguage(): String = "zh-CN"
 
     data class LanguagePlan(val requested: String, val language: String, val accepted: Boolean, val degraded: Boolean, val reason: String)
 

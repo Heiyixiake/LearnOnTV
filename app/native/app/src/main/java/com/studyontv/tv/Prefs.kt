@@ -19,6 +19,10 @@ object Prefs {
     fun onboarded(c: Context): Boolean = sp(c).getBoolean("onboarded", false)
     fun setOnboarded(c: Context, v: Boolean) = sp(c).edit().putBoolean("onboarded", v).apply()
 
+    /** 是否已经看过首次启动欢迎引导页（二维码页只展示一次；之后启动直接进主界面） */
+    fun welcomeSeen(c: Context): Boolean = sp(c).getBoolean("welcome_seen", false)
+    fun setWelcomeSeen(c: Context, v: Boolean) = sp(c).edit().putBoolean("welcome_seen", v).apply()
+
     
 
     fun deviceName(c: Context): String =

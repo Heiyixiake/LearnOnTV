@@ -33,64 +33,64 @@
 
 | Issue | 结论与后续 |
 | --- | --- |
-| [#120](https://github.com/chadyi/StudyOnTV/issues/120) 红米电视无障碍/自启 | 已确认进程被系统反复清理并连带关掉无障碍；新增「被系统清理次数 / 无障碍丢失次数」诊断与无障碍生命周期日志。开机广播需要在电视上放行自启动，本机还没有重启后的日志。 |
-| [#112](https://github.com/chadyi/StudyOnTV/issues/112) 自定义时间点 | 已实现精确到分钟的网课时段（自由 / 计入限额 + 独立上限）、大人豁免、跨午夜与家长端编辑器，并有引擎回归；待真实网课时间和海信/JUUI 等固件复测。 |
-| [#111](https://github.com/chadyi/StudyOnTV/issues/111) SyncAdapter 自愈 | SyncAdapter 参考补丁未合入，仍需真机验证。已先落地通知监听复活通道 `RevivalListener`（系统重绑时拉起 `GateService`，不读通知内容），面板「后台保活」显示授权与连接状态。分析见 docs/issue-111-analysis.md 与 docs/keepalive-analysis.md 的 H 节。 |
-| [#110](https://github.com/chadyi/StudyOnTV/issues/110) 静音后不弹题 | 已修：静音必须由可见 Gate 或输入页背书；窗口被系统移除/不可见/失败时立即解除静音，弹窗失败退避重试并写诊断。需创维酷开真机复测。 |
-| [#107](https://github.com/chadyi/StudyOnTV/issues/107) | 已补 MAXHUB Android / Windows OPS 安装范围与诊断说明；仍无对应真机验证。 |
-| [#106](https://github.com/chadyi/StudyOnTV/issues/106) 自定义 AI | 已修前端过早超时；服务本身的协议/模型兼容性需实测。 |
-| [#105](https://github.com/chadyi/StudyOnTV/issues/105) | 已实现多来源远程 JSON 周期拉取、手动同步、稳定 ID、批次校验和失败回滚。 |
-| [#104](https://github.com/chadyi/StudyOnTV/issues/104) | 已评估外部看门狗方向；另阅读用户指定 tv-vigil，并实现跨平台外部 ADB 看门狗，尚无厂商真机恢复结论。 |
-| [#102](https://github.com/chadyi/StudyOnTV/issues/102) VPN 二维码 | 已改地址选择，需多网卡真机验证。 |
-| [#101](https://github.com/chadyi/StudyOnTV/issues/101) | 已改共包内容页计时，增加外部恢复工具和设备所有者防卸载策略；固件撤权/待机行为仍需真机验证。 |
-| [#100](https://github.com/chadyi/StudyOnTV/issues/100) 飞利浦自启 | 需重启前后服务/权限日志，未解决。 |
-| [#99](https://github.com/chadyi/StudyOnTV/issues/99) JUUI 共包不计时 | 已增加 Activity 识别，保留媒体兜底；待原机复测。 |
-| [#98](https://github.com/chadyi/StudyOnTV/issues/98) 打乱选项 | 已实现可选开关与答案映射，已做回归测试。 |
-| [#97](https://github.com/chadyi/StudyOnTV/issues/97) | 已有 Device Owner 时新增系统持久化卸载限制及家长开关；普通管理员的厂商卸载路径仍不能保证。 |
-| [#96](https://github.com/chadyi/StudyOnTV/issues/96) 自身悬浮窗污染前台 | 已过滤并增加自身缓存兜底。 |
-| [#95](https://github.com/chadyi/StudyOnTV/issues/95) 角标闪现 | 已加同应用宽限和显示开关，需原机缓冲场景验证。 |
-| [#94](https://github.com/chadyi/StudyOnTV/issues/94) Docker | 日志来自 ChinaTextbookStudyFree / congcong-school，不是本仓库的构建链，未在此修改。 |
-| [#93](https://github.com/chadyi/StudyOnTV/issues/93) Sony 拦截失效 | 已修「前台缓存长期停在自身包名/陈旧应用」并加入回归；Sony 20/21 的拦截层能否恢复仍需原机服务与窗口日志确认。 |
-| [#92](https://github.com/chadyi/StudyOnTV/issues/92) 长虹悬浮权限 | 已实现三级判定 + 一次真实 `addView` 探针（设置 API → AppOps → 窗口探针），不再只信 `Settings.canDrawOverlays()`；探测结果缓存并限频。正向分支仍需长虹真机验证。 |
-| [#91](https://github.com/chadyi/StudyOnTV/issues/91) | 已实现累计答对指定题数、错题重练，时长和组数上限可独立关闭。 |
-| [#90](https://github.com/chadyi/StudyOnTV/issues/90) | 已实现命名题库、整库删除、DOCX/文字 PDF 导入预览；解析器按需加载。扫描 OCR、旧 .doc、任意版式不在当前能力内。 |
-| [#89](https://github.com/chadyi/StudyOnTV/issues/89) | 已实现首页加减 1–480 分钟、同步调整今日额度、跨天重置，不修改每日规则。 |
-| [#87](https://github.com/chadyi/StudyOnTV/issues/87) | 已实现共享朗读控制器、系统/Azure/阿里云/自动通路、签名换 Token、缓存、云端失败回落；真实云服务及电视音频路由仍需凭据和真机测试。 |
-| [#86](https://github.com/chadyi/StudyOnTV/issues/86) 无障碍撤销检测 | 已增加运行期检查、诊断字段、家长提示。 |
-| [#85](https://github.com/chadyi/StudyOnTV/issues/85) | 周时段已具备；新增多题库范围和可选孩子端每轮选择年级。 |
-| [#84](https://github.com/chadyi/StudyOnTV/issues/84) 小米填空丢失 | 已修输入期间销毁 WebView，需原机复测。 |
-| [#83](https://github.com/chadyi/StudyOnTV/issues/83) 免费时长不生效 | 已修当天差额调整，并测试上限、时段、重复保存、跨天。 |
-| [#82](https://github.com/chadyi/StudyOnTV/issues/82) | 已实现出题/作答/正确统计，以及可选暂停已掌握题和 AI 自动补题。旧历史没有展示事件，出题统计从本版本开始。 |
-| [#81](https://github.com/chadyi/StudyOnTV/issues/81) | 已新增按题语言的语音转写、编辑、重录、确认；无服务时保留文字输入。未做发音评分，小米遥控器路径需真机验证。 |
-| [#80](https://github.com/chadyi/StudyOnTV/issues/80) 海信填空死锁 | 与 #84 同根因，已修输入期间销毁 WebView。 |
-| [#79](https://github.com/chadyi/StudyOnTV/issues/79) 小米前台停留自身 | 已修自身事件/缓存路径，其他厂商事件缺失仍需真机验证。 |
-| [#78](https://github.com/chadyi/StudyOnTV/issues/78) | 已实现学习页字号 75–200%，家长保存后更新。 |
-| [#77](https://github.com/chadyi/StudyOnTV/issues/77) 当贝三缺陷 | 填空生命周期已修；系统强停、crashed 无障碍自动重申请未解决。 |
-| [#76](https://github.com/chadyi/StudyOnTV/issues/76) 乐视退后台被杀 | 厂商行为，未解决。 |
-| [#75](https://github.com/chadyi/StudyOnTV/issues/75) | 已实现开机/唤醒免费额度，服务重启不重复发放，保留每日免费时长。 |
-| [#73](https://github.com/chadyi/StudyOnTV/issues/73) | 已补诊断文档与外部恢复工具；没有修改厂商全局清理配置。 |
-| [#72](https://github.com/chadyi/StudyOnTV/issues/72) | 保留普通设备管理员，新增已有 Device Owner 时系统持久化卸载限制；不自动进行设备所有者配置。 |
-| [#71](https://github.com/chadyi/StudyOnTV/issues/71) | 已实现可选整机流量采样，结合媒体音频状态，仅用于前台不明确场景；下载流量不会单独计时。 |
-| [#70](https://github.com/chadyi/StudyOnTV/issues/70) 创维被杀 | 厂商行为，未解决。 |
-| [#67](https://github.com/chadyi/StudyOnTV/issues/67) 坚果强停 | 外部系统服务强停；已有开机入口不能防止 force-stop，未解决。 |
-| [#62](https://github.com/chadyi/StudyOnTV/issues/62) | 已实现设备端持久化解析停留，0–300 秒，倒计时期间禁止下一题和使用奖励时间；含刷新重开恢复。 |
-| [#60](https://github.com/chadyi/StudyOnTV/issues/60) 清空题库 | 已实现并测试包含暂停题、清理进度、重复清空。 |
-| [#59](https://github.com/chadyi/StudyOnTV/issues/59) 多项反馈 | 已改善题库跨页删除；Home 键、TCL 权限限制未解决。 |
-| [#58](https://github.com/chadyi/StudyOnTV/issues/58) | 已实现可选孩子端每轮选择允许年级，进行中的任务保持原年级范围。 |
-| [#57](https://github.com/chadyi/StudyOnTV/issues/57) | 已实现独立累计实际观看和强制休息，跨重启保存、保留额度/组数，关屏答题不累计。 |
-| [#55](https://github.com/chadyi/StudyOnTV/issues/55) | 同 #58，已新增孩子端年级选择。 |
-| [#52](https://github.com/chadyi/StudyOnTV/issues/52) | 已有前台服务；新增外部 ADB 恢复工具，尚不能证明所有小米固件已解决。 |
-| [#48](https://github.com/chadyi/StudyOnTV/issues/48) | 已补厂商说明、可选后台锚点开关及外部 ADB 恢复工具；不宣称 APK 能自行解除强停。 |
-| [#46](https://github.com/chadyi/StudyOnTV/issues/46) | 保留自启诊断，新增外部恢复工具；仍需冷启动和 ADB 保持条件验证。 |
-| [#44](https://github.com/chadyi/StudyOnTV/issues/44) 当贝腾讯不拦截 | 缺前台、权限、服务日志，未认定已由本轮修复覆盖。 |
-| [#43](https://github.com/chadyi/StudyOnTV/issues/43) | 已增加后台锚点开关及外部恢复工具；系统窗口查杀策略仍需原机验证。 |
-| [#40](https://github.com/chadyi/StudyOnTV/issues/40) 商业授权 | 授权咨询，应由项目作者处理，不是代码缺陷。 |
-| [#38](https://github.com/chadyi/StudyOnTV/issues/38) | 已增加运行期撤销提示和可选外部恢复工具；未保证被强停期间零管控空窗。 |
-| [#35](https://github.com/chadyi/StudyOnTV/issues/35) | 已支持题目图片、音频和原生音频播放；题目与识别/朗读语言可配置。 |
-| [#31](https://github.com/chadyi/StudyOnTV/issues/31) | 新增可安装在 Android 4.0+ 的独立离线练习 APK；不含现代版整机管控/后台 API，尚无 Android 4 真机验证。 |
-| [#20](https://github.com/chadyi/StudyOnTV/issues/20) | 已实现公益视频、答题、交替三种内容模式，实际播放累计后领奖，暂停/拖动不能直接跳过；需家长提供合法媒体直链。 |
-| [#19](https://github.com/chadyi/StudyOnTV/issues/19) | 新增 iPad Safari 本地练习端及离线缓存入口；未实现 iOS 原生整机管控，需 Apple 平台能力及签名。 |
-| [#17](https://github.com/chadyi/StudyOnTV/issues/17) 手机不计时 | 现有使用情况/权限/共包计时相关；缺原机复现，未认定解决。 |
+| [#120](https://github.com/Heiyixiake/LearnOnTV/issues/120) 红米电视无障碍/自启 | 已确认进程被系统反复清理并连带关掉无障碍；新增「被系统清理次数 / 无障碍丢失次数」诊断与无障碍生命周期日志。开机广播需要在电视上放行自启动，本机还没有重启后的日志。 |
+| [#112](https://github.com/Heiyixiake/LearnOnTV/issues/112) 自定义时间点 | 已实现精确到分钟的网课时段（自由 / 计入限额 + 独立上限）、大人豁免、跨午夜与家长端编辑器，并有引擎回归；待真实网课时间和海信/JUUI 等固件复测。 |
+| [#111](https://github.com/Heiyixiake/LearnOnTV/issues/111) SyncAdapter 自愈 | SyncAdapter 参考补丁未合入，仍需真机验证。已先落地通知监听复活通道 `RevivalListener`（系统重绑时拉起 `GateService`，不读通知内容），面板「后台保活」显示授权与连接状态。分析见 docs/issue-111-analysis.md 与 docs/keepalive-analysis.md 的 H 节。 |
+| [#110](https://github.com/Heiyixiake/LearnOnTV/issues/110) 静音后不弹题 | 已修：静音必须由可见 Gate 或输入页背书；窗口被系统移除/不可见/失败时立即解除静音，弹窗失败退避重试并写诊断。需创维酷开真机复测。 |
+| [#107](https://github.com/Heiyixiake/LearnOnTV/issues/107) | 已补 MAXHUB Android / Windows OPS 安装范围与诊断说明；仍无对应真机验证。 |
+| [#106](https://github.com/Heiyixiake/LearnOnTV/issues/106) 自定义 AI | 已修前端过早超时；服务本身的协议/模型兼容性需实测。 |
+| [#105](https://github.com/Heiyixiake/LearnOnTV/issues/105) | 已实现多来源远程 JSON 周期拉取、手动同步、稳定 ID、批次校验和失败回滚。 |
+| [#104](https://github.com/Heiyixiake/LearnOnTV/issues/104) | 已评估外部看门狗方向；另阅读用户指定 tv-vigil，并实现跨平台外部 ADB 看门狗，尚无厂商真机恢复结论。 |
+| [#102](https://github.com/Heiyixiake/LearnOnTV/issues/102) VPN 二维码 | 已改地址选择，需多网卡真机验证。 |
+| [#101](https://github.com/Heiyixiake/LearnOnTV/issues/101) | 已改共包内容页计时，增加外部恢复工具和设备所有者防卸载策略；固件撤权/待机行为仍需真机验证。 |
+| [#100](https://github.com/Heiyixiake/LearnOnTV/issues/100) 飞利浦自启 | 需重启前后服务/权限日志，未解决。 |
+| [#99](https://github.com/Heiyixiake/LearnOnTV/issues/99) JUUI 共包不计时 | 已增加 Activity 识别，保留媒体兜底；待原机复测。 |
+| [#98](https://github.com/Heiyixiake/LearnOnTV/issues/98) 打乱选项 | 已实现可选开关与答案映射，已做回归测试。 |
+| [#97](https://github.com/Heiyixiake/LearnOnTV/issues/97) | 已有 Device Owner 时新增系统持久化卸载限制及家长开关；普通管理员的厂商卸载路径仍不能保证。 |
+| [#96](https://github.com/Heiyixiake/LearnOnTV/issues/96) 自身悬浮窗污染前台 | 已过滤并增加自身缓存兜底。 |
+| [#95](https://github.com/Heiyixiake/LearnOnTV/issues/95) 角标闪现 | 已加同应用宽限和显示开关，需原机缓冲场景验证。 |
+| [#94](https://github.com/Heiyixiake/LearnOnTV/issues/94) Docker | 日志来自 ChinaTextbookStudyFree / congcong-school，不是本仓库的构建链，未在此修改。 |
+| [#93](https://github.com/Heiyixiake/LearnOnTV/issues/93) Sony 拦截失效 | 已修「前台缓存长期停在自身包名/陈旧应用」并加入回归；Sony 20/21 的拦截层能否恢复仍需原机服务与窗口日志确认。 |
+| [#92](https://github.com/Heiyixiake/LearnOnTV/issues/92) 长虹悬浮权限 | 已实现三级判定 + 一次真实 `addView` 探针（设置 API → AppOps → 窗口探针），不再只信 `Settings.canDrawOverlays()`；探测结果缓存并限频。正向分支仍需长虹真机验证。 |
+| [#91](https://github.com/Heiyixiake/LearnOnTV/issues/91) | 已实现累计答对指定题数、错题重练，时长和组数上限可独立关闭。 |
+| [#90](https://github.com/Heiyixiake/LearnOnTV/issues/90) | 已实现命名题库、整库删除、DOCX/文字 PDF 导入预览；解析器按需加载。扫描 OCR、旧 .doc、任意版式不在当前能力内。 |
+| [#89](https://github.com/Heiyixiake/LearnOnTV/issues/89) | 已实现首页加减 1–480 分钟、同步调整今日额度、跨天重置，不修改每日规则。 |
+| [#87](https://github.com/Heiyixiake/LearnOnTV/issues/87) | 已实现共享朗读控制器、系统/Azure/阿里云/自动通路、签名换 Token、缓存、云端失败回落；真实云服务及电视音频路由仍需凭据和真机测试。 |
+| [#86](https://github.com/Heiyixiake/LearnOnTV/issues/86) 无障碍撤销检测 | 已增加运行期检查、诊断字段、家长提示。 |
+| [#85](https://github.com/Heiyixiake/LearnOnTV/issues/85) | 周时段已具备；新增多题库范围和可选孩子端每轮选择年级。 |
+| [#84](https://github.com/Heiyixiake/LearnOnTV/issues/84) 小米填空丢失 | 已修输入期间销毁 WebView，需原机复测。 |
+| [#83](https://github.com/Heiyixiake/LearnOnTV/issues/83) 免费时长不生效 | 已修当天差额调整，并测试上限、时段、重复保存、跨天。 |
+| [#82](https://github.com/Heiyixiake/LearnOnTV/issues/82) | 已实现出题/作答/正确统计，以及可选暂停已掌握题和 AI 自动补题。旧历史没有展示事件，出题统计从本版本开始。 |
+| [#81](https://github.com/Heiyixiake/LearnOnTV/issues/81) | 已新增按题语言的语音转写、编辑、重录、确认；无服务时保留文字输入。未做发音评分，小米遥控器路径需真机验证。 |
+| [#80](https://github.com/Heiyixiake/LearnOnTV/issues/80) 海信填空死锁 | 与 #84 同根因，已修输入期间销毁 WebView。 |
+| [#79](https://github.com/Heiyixiake/LearnOnTV/issues/79) 小米前台停留自身 | 已修自身事件/缓存路径，其他厂商事件缺失仍需真机验证。 |
+| [#78](https://github.com/Heiyixiake/LearnOnTV/issues/78) | 已实现学习页字号 75–200%，家长保存后更新。 |
+| [#77](https://github.com/Heiyixiake/LearnOnTV/issues/77) 当贝三缺陷 | 填空生命周期已修；系统强停、crashed 无障碍自动重申请未解决。 |
+| [#76](https://github.com/Heiyixiake/LearnOnTV/issues/76) 乐视退后台被杀 | 厂商行为，未解决。 |
+| [#75](https://github.com/Heiyixiake/LearnOnTV/issues/75) | 已实现开机/唤醒免费额度，服务重启不重复发放，保留每日免费时长。 |
+| [#73](https://github.com/Heiyixiake/LearnOnTV/issues/73) | 已补诊断文档与外部恢复工具；没有修改厂商全局清理配置。 |
+| [#72](https://github.com/Heiyixiake/LearnOnTV/issues/72) | 保留普通设备管理员，新增已有 Device Owner 时系统持久化卸载限制；不自动进行设备所有者配置。 |
+| [#71](https://github.com/Heiyixiake/LearnOnTV/issues/71) | 已实现可选整机流量采样，结合媒体音频状态，仅用于前台不明确场景；下载流量不会单独计时。 |
+| [#70](https://github.com/Heiyixiake/LearnOnTV/issues/70) 创维被杀 | 厂商行为，未解决。 |
+| [#67](https://github.com/Heiyixiake/LearnOnTV/issues/67) 坚果强停 | 外部系统服务强停；已有开机入口不能防止 force-stop，未解决。 |
+| [#62](https://github.com/Heiyixiake/LearnOnTV/issues/62) | 已实现设备端持久化解析停留，0–300 秒，倒计时期间禁止下一题和使用奖励时间；含刷新重开恢复。 |
+| [#60](https://github.com/Heiyixiake/LearnOnTV/issues/60) 清空题库 | 已实现并测试包含暂停题、清理进度、重复清空。 |
+| [#59](https://github.com/Heiyixiake/LearnOnTV/issues/59) 多项反馈 | 已改善题库跨页删除；Home 键、TCL 权限限制未解决。 |
+| [#58](https://github.com/Heiyixiake/LearnOnTV/issues/58) | 已实现可选孩子端每轮选择允许年级，进行中的任务保持原年级范围。 |
+| [#57](https://github.com/Heiyixiake/LearnOnTV/issues/57) | 已实现独立累计实际观看和强制休息，跨重启保存、保留额度/组数，关屏答题不累计。 |
+| [#55](https://github.com/Heiyixiake/LearnOnTV/issues/55) | 同 #58，已新增孩子端年级选择。 |
+| [#52](https://github.com/Heiyixiake/LearnOnTV/issues/52) | 已有前台服务；新增外部 ADB 恢复工具，尚不能证明所有小米固件已解决。 |
+| [#48](https://github.com/Heiyixiake/LearnOnTV/issues/48) | 已补厂商说明、可选后台锚点开关及外部 ADB 恢复工具；不宣称 APK 能自行解除强停。 |
+| [#46](https://github.com/Heiyixiake/LearnOnTV/issues/46) | 保留自启诊断，新增外部恢复工具；仍需冷启动和 ADB 保持条件验证。 |
+| [#44](https://github.com/Heiyixiake/LearnOnTV/issues/44) 当贝腾讯不拦截 | 缺前台、权限、服务日志，未认定已由本轮修复覆盖。 |
+| [#43](https://github.com/Heiyixiake/LearnOnTV/issues/43) | 已增加后台锚点开关及外部恢复工具；系统窗口查杀策略仍需原机验证。 |
+| [#40](https://github.com/Heiyixiake/LearnOnTV/issues/40) 商业授权 | 授权咨询，应由项目作者处理，不是代码缺陷。 |
+| [#38](https://github.com/Heiyixiake/LearnOnTV/issues/38) | 已增加运行期撤销提示和可选外部恢复工具；未保证被强停期间零管控空窗。 |
+| [#35](https://github.com/Heiyixiake/LearnOnTV/issues/35) | 已支持题目图片、音频和原生音频播放；题目与识别/朗读语言可配置。 |
+| [#31](https://github.com/Heiyixiake/LearnOnTV/issues/31) | 新增可安装在 Android 4.0+ 的独立离线练习 APK；不含现代版整机管控/后台 API，尚无 Android 4 真机验证。 |
+| [#20](https://github.com/Heiyixiake/LearnOnTV/issues/20) | 已实现公益视频、答题、交替三种内容模式，实际播放累计后领奖，暂停/拖动不能直接跳过；需家长提供合法媒体直链。 |
+| [#19](https://github.com/Heiyixiake/LearnOnTV/issues/19) | 新增 iPad Safari 本地练习端及离线缓存入口；未实现 iOS 原生整机管控，需 Apple 平台能力及签名。 |
+| [#17](https://github.com/Heiyixiake/LearnOnTV/issues/17) 手机不计时 | 现有使用情况/权限/共包计时相关；缺原机复现，未认定解决。 |
 
 ## 最新追加（v0.3.27）
 

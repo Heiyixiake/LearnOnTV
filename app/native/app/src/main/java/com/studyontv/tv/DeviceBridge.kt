@@ -32,6 +32,35 @@ open class DeviceBridge(protected val activity: Activity, private val connection
         activity.runOnUiThread { activity.startActivity(Intent(activity, OnboardingActivity::class.java)) }
     }
 
+    /** 首启引导页：家长端 APK 固定下载直链（由本仓库固定 tag 的 Release 提供） */
+    @JavascriptInterface
+    fun parentApkUrl(): String = AppLinks.PARENT_APK_URL
+
+    /** 首启引导页：打开过二维码页就记为「看过引导」，之后启动直接进主界面 */
+    @JavascriptInterface
+    fun welcomeMarkSeen() {
+        Prefs.setWelcomeSeen(activity, true)
+        Prefs.setOnboarded(activity, true)
+    }
+
+    /** 首启引导页：进入「在这台电视上配置权限」 */
+    @JavascriptInterface
+    fun welcomePermissions() {
+        activity.runOnUiThread { (activity as? WelcomeActivity)?.openPermissions() }
+    }
+
+    /** 首启引导页：直接开始学习（免权限、免密码，纯刷题背诵模式） */
+    @JavascriptInterface
+    fun welcomeStartStudy() {
+        activity.runOnUiThread { (activity as? WelcomeActivity)?.startStudy() }
+    }
+
+    /** 首启引导页：退出到电视桌面 */
+    @JavascriptInterface
+    fun welcomeExit() {
+        activity.runOnUiThread { (activity as? WelcomeActivity)?.exitToDesktop() ?: activity.finish() }
+    }
+
     /** 网页在 HTTP 局域网环境下拿不到 Clipboard API，交给原生写剪贴板最稳 */
     @JavascriptInterface
     fun copyText(value: String): Boolean {

@@ -13,12 +13,17 @@ import android.content.Context
  * 数据上传至腾讯 Bugly 服务器（bugly.qq.com）。
  */
 object BuglyInit {
-    private const val APP_ID = "9396669eea"
+    /** 留空表示不启用崩溃上报（原值属于上游作者的 Bugly 账号，不上传任何数据到第三方） */
+    private const val APP_ID = ""
     private var initialized = false
+
+    /** 是否启用了崩溃上报；未配置 APP_ID 时界面不再弹出上传同意框 */
+    val available: Boolean get() = APP_ID.isNotEmpty()
 
     fun init(context: Context) {
         if (LocalOnlyGuard.enabled) return
         if (initialized) return
+        if (APP_ID.isEmpty()) return
         if (!Prefs.buglyConsent(context)) return
         try {
             com.tencent.bugly.crashreport.CrashReport.initCrashReport(

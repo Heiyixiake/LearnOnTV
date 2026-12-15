@@ -15,31 +15,22 @@ import android.widget.Toast
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
-import java.net.URLEncoder
 import java.util.Locale
 
 /**
  * 家长端独立 App 自动检查更新（零新增权限，保持 INTERNET + ACCESS_NETWORK_STATE 红线）：
- * 发现新版本后在首页弹出轻提示卡片，点击跳转到蒲公英（或 GitHub Release）由手机浏览器手动下载覆盖安装。
+ * 发现新版本后在首页弹出轻提示卡片，点击跳转到本仓库 GitHub Release 由手机浏览器手动下载覆盖安装。
  */
 object ParentUpdater {
     private const val PREFS = "sotv_parent_update"
     private const val KEY_CHECKED_AT = "checked_at"
     private const val KEY_CACHED_JSON = "cached_info"
     private const val KEY_DISMISSED_VERSION = "dismissed_version"
-    private const val KEY_PGYER_KEY = "pgyer_key"
-    private const val KEY_PGYER_URL = "pgyer_url"
-
     private const val CACHE_MS = 6L * 60 * 60 * 1000L
-    private const val PGYER_CHECK_URL = "https://www.pgyer.com/apiv1/update/check"
-    private const val PGYER_SDK_API_KEY = "305092bc73c180b55c26012a94809131"
-    private const val USER_AGENT = "Mozilla/5.0 (Linux; Android 10; StudyOnTV-Parent) AppleWebKit/537.36"
-    internal const val RELEASES_FALLBACK_URL = "https://github.com/chadyi/StudyOnTV/releases/latest"
+    private const val USER_AGENT = "Mozilla/5.0 (Linux; Android 10; LearnOnTV-Parent) AppleWebKit/537.36"
+    internal const val RELEASES_FALLBACK_URL = ParentLinks.RELEASES_URL
 
-    private val MANIFEST_URLS = listOf(
-        "https://cdn.jsdelivr.net/gh/chadyi/StudyOnTV@main/update.json",
-        "https://raw.githubusercontent.com/chadyi/StudyOnTV/main/update.json"
-    )
+    private val MANIFEST_URLS = listOf(ParentLinks.RAW_UPDATE_JSON)
 
     data class UpdateInfo(
         val version: String,
@@ -82,32 +73,12 @@ object ParentUpdater {
     }
 
     private fun checkNow(context: Context): Pair<UpdateInfo?, String?> {
-        val prefs = sp(context)
-        val savedKey = prefs.getString(KEY_PGYER_KEY, "").orEmpty().trim()
-        val savedPgyerUrl = prefs.getString(KEY_PGYER_URL, "").orEmpty().trim()
         val errors = ArrayList<String>()
-
-        // 已有蒲公英 appKey 时优先直查蒲公英（国内直连快、无 CDN 延迟）
-        if (savedKey.isNotEmpty()) {
-            try {
-                val pgyerRes = fetchFromPgyer(savedKey, savedPgyerUrl, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
-                if (pgyerRes != null) {
-                    saveCheckResult(context, pgyerRes)
-                    ParentDiag.info("Update", "pgyer found v${pgyerRes.version}")
-                    return pgyerRes to null
-                }
-            } catch (e: Exception) {
-                errors.add("蒲公英：${e.message}")
-                ParentDiag.warn("Update", "pgyer check failed: ${e.message}")
-            }
-        }
-
-        // 回退读取 update.json（jsDelivr CDN -> raw.githubusercontent）
+        // 只读取本仓库的 update.json（不再调用任何第三方分发平台接口）
         for (url in MANIFEST_URLS) {
             try {
                 val text = httpGet(url)
                 val parsed = parseManifestUpdate(text, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
-                cacheManifestPgyerMeta(context, text)
                 saveCheckResult(context, parsed)
                 ParentDiag.info("Update", "manifest ok host=${URL(url).host} newer=${parsed?.version ?: "none"}")
                 return parsed to null
@@ -116,64 +87,7 @@ object ParentUpdater {
                 ParentDiag.warn("Update", "manifest failed url=$url err=${e.message}")
             }
         }
-
-        // 若蒲公英接口已明确返回「无新版」且未抛错，则无需报失败
-        if (savedKey.isNotEmpty() && errors.none { it.startsWith("蒲公英：") }) {
-            saveCheckResult(context, null)
-            return null to null
-        }
         return null to errors.firstOrNull().orEmpty().ifBlank { "检查失败，请检查网络" }
-    }
-
-    private fun fetchFromPgyer(
-        appKey: String,
-        savedPageUrl: String,
-        currentVersion: String,
-        currentVersionCode: Int
-    ): UpdateInfo? {
-        val form = listOf(
-            "_api_key" to PGYER_SDK_API_KEY,
-            "agKey" to appKey,
-            "version" to currentVersion,
-            "build" to currentVersionCode.toString(),
-            "sdkapi" to android.os.Build.VERSION.SDK_INT.toString()
-        ).joinToString("&") { (k, v) -> "$k=${URLEncoder.encode(v, "UTF-8")}" }
-
-        val conn = (URL(PGYER_CHECK_URL).openConnection() as HttpURLConnection).apply {
-            requestMethod = "POST"
-            connectTimeout = 6_000
-            readTimeout = 8_000
-            doOutput = true
-            setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
-            setRequestProperty("User-Agent", USER_AGENT)
-            setRequestProperty("Accept", "application/json")
-        }
-        return try {
-            conn.outputStream.use { it.write(form.toByteArray(Charsets.UTF_8)) }
-            val code = conn.responseCode
-            val body = (if (code in 200..299) conn.inputStream else conn.errorStream)
-                ?.use { it.readBytes().toString(Charsets.UTF_8) }.orEmpty()
-            require(code in 200..299) { "HTTP $code" }
-            val root = JSONObject(body)
-            require(root.optInt("code", -1) == 0) { root.optString("message").ifEmpty { "接口返回失败" } }
-            val data = root.optJSONObject("data") ?: return null
-            if (!data.optBoolean("haveNewVersion", false)) return null
-            val ver = data.optString("version").trim().removePrefix("v")
-            if (ver.isEmpty() || !isNewer(ver, currentVersion)) return null
-            val dl = data.optString("downloadURL").trim().replaceFirst("http://", "https://")
-            val page = resolveDownloadUrl(savedPageUrl, dl)
-            UpdateInfo(
-                version = ver,
-                versionCode = data.optString("build").toIntOrNull() ?: 0,
-                notes = data.optString("releaseNote").trim(),
-                pageUrl = page,
-                fallbackUrl = RELEASES_FALLBACK_URL,
-                pgyerKey = appKey,
-                source = "蒲公英"
-            )
-        } finally {
-            conn.disconnect()
-        }
     }
 
     private fun httpGet(url: String): String {
@@ -189,18 +103,6 @@ object ParentUpdater {
         } finally {
             conn.disconnect()
         }
-    }
-
-    private fun cacheManifestPgyerMeta(context: Context, jsonText: String) {
-        try {
-            val parent = JSONObject(jsonText).optJSONObject("assets")?.optJSONObject("parent") ?: return
-            val key = parent.optString("pgyerKey").trim()
-            val url = parent.optString("pgyerUrl").trim()
-            val edit = sp(context).edit()
-            if (key.isNotEmpty()) edit.putString(KEY_PGYER_KEY, key)
-            if (url.startsWith("https://www.pgyer.com/")) edit.putString(KEY_PGYER_URL, url)
-            edit.apply()
-        } catch (_: Exception) { }
     }
 
     private fun saveCheckResult(context: Context, info: UpdateInfo?) {

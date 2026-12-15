@@ -12,6 +12,7 @@
     var fromGate = hash.indexOf('?reason=') >= 0;
     state.settingsGate = hash.indexOf('reason=settings') >= 0;
     state.restrictedGate = hash.indexOf('reason=app_restricted') >= 0;
+    if (hash.indexOf('#/welcome') === 0) return app.welcome();
     if (hash.indexOf('#/pair') === 0) return app.pair();
     app.loadState(function (error) {
       if (error) { app.show('quiz'); ($('qBody') || $('qText')).textContent = error; if ($('readAloudBtn')) $('readAloudBtn').style.display = 'none'; return; }
@@ -55,6 +56,7 @@
 
   function resumeSync() {
     var hash = location.hash || '#/quiz';
+    if (state.screen === 'welcome' || hash.indexOf('#/welcome') === 0) return;
     if (hash.indexOf('#/pair') === 0 || ((state.settingsGate || hash.indexOf('reason=settings') >= 0) && app.isSettingsLockActive())) {
       route();
       return;
@@ -227,6 +229,7 @@
     select: function () { app.activate(); },
     back: function () {
       if (app.isPinModalOpen()) { app.closePinModal(); return; }
+      if (state.screen === 'welcome') { app.nativeCall('welcomeExit'); return; }
       if (state.screen === 'pair') { app.nativeCall('backToQuiz'); return; }
       if ((state.screen === 'quiz' || (state.screen === 'lock' && state.lockReason !== 'settings')) && app.isHubAvailable()) {
         app.renderHub();
@@ -240,7 +243,7 @@
   window.SOTV_PAUSE = function () { rt.pagePaused = true; rt.pollGeneration++; };
   window.SOTV_RESUME = function () {
     rt.pagePaused = false;
-    if (document.readyState === 'complete' && !state.busy && state.screen !== 'pair') resumeSync();
+    if (document.readyState === 'complete' && !state.busy && state.screen !== 'pair' && state.screen !== 'welcome') resumeSync();
   };
   document.addEventListener('visibilitychange', function () { if (document.hidden) rt.pollGeneration++; });
   window.addEventListener('hashchange', route);

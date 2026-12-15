@@ -10,7 +10,7 @@ import org.json.JSONObject
  * 不再访问 GitHub 或第三方镜像；蒲公英失败时由更新页引导用户手动下载。
  */
 object Updater {
-    const val OWNER_REPO = "chadyi/StudyOnTV"
+    const val OWNER_REPO = "Heiyixiake/LearnOnTV"
     val DEFAULT_MIRRORS = emptyList<String>()
     private const val CACHE_MS = 6L * 60 * 60 * 1000
 

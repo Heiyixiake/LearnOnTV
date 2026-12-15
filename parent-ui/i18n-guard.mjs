@@ -6,28 +6,15 @@ import { fileURLToPath } from 'node:url';
 const parentUiDir = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(parentUiDir, '..');
 
-export const LOCALES = [
-  'zh-CN', 'zh-TW', 'en', 'vi', 'ja', 'ko',
-  'es', 'fr', 'de', 'ru', 'th', 'id',
-];
+// 中文版只保留简体中文：四端（parent-ui / app/web / :app / :parent）均以 zh-CN 为唯一语言
+export const LOCALES = ['zh-CN'];
 
 const ANDROID_DIRS = {
-  en: 'values',
-  'zh-CN': 'values-zh-rCN',
-  'zh-TW': 'values-zh-rTW',
-  vi: 'values-vi',
-  ja: 'values-ja',
-  ko: 'values-ko',
-  es: 'values-es',
-  fr: 'values-fr',
-  de: 'values-de',
-  ru: 'values-ru',
-  th: 'values-th',
-  id: 'values-in',
+  'zh-CN': 'values',
 };
 
-// 除简/繁中文与日语汉字外，不应大面积残留中文字符（允许极少数示例词如普通话音色名）
-const NON_HAN_LOCALES = new Set(['en', 'vi', 'ko', 'es', 'fr', 'de', 'ru', 'th', 'id']);
+// 中文版没有非中文语种，不再检查「未翻译的中文原文」
+const NON_HAN_LOCALES = new Set();
 const HAN_RE = /[\u4e00-\u9fff]/;
 // 中文特有量词/前后缀（如「周」「份」「道」「还有」「的链接。」），其它语种语序中允许置空
 const ALLOW_EMPTY_KEYS = new Set([

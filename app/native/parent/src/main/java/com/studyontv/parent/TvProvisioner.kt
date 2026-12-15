@@ -31,8 +31,9 @@ object TvProvisioner {
         val pgyerKey: String,
         val manifestKey: String
     ) {
-        TV("电视 / 盒子版", PKG_TV, "5c78c116f305ded2cd7f34edb69a70ec", "tv"),
-        MOBILE("手机 / 平板版", PKG_MOBILE, "9fa3ea546ca7601e842e3ead0be1679c", "mobile")
+        // 本仓库不再使用蒲公英发布源，pgyerKey 留空避免回退到原作者账号
+        TV("电视 / 盒子版", PKG_TV, "", "tv"),
+        MOBILE("手机 / 平板版", PKG_MOBILE, "", "mobile")
     }
 
     enum class StepState { RUNNING, OK, WARN, FAIL }

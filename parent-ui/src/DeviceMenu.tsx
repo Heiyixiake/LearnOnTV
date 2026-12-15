@@ -8,7 +8,6 @@ import {
   RefreshCw,
   ShieldCheck,
   Trash2,
-  Wrench,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -26,7 +25,6 @@ export interface ParentShellBridge {
   closeConsole?: () => void;
   setNativeTopBarVisible?: (visible: boolean) => void;
   openAdbFix?: () => void;
-  openAdbInstall?: () => void;
   isPinned?: () => boolean;
   togglePin?: () => boolean;
   removeDevice?: () => void;
@@ -103,10 +101,6 @@ export function DeviceMenu({
             {shell.openAdbFix && (
               <DropdownMenuItem onClick={() => shell.openAdbFix?.()}>
                 <ShieldCheck />{t('nav.t029')}</DropdownMenuItem>
-            )}
-            {shell.openAdbInstall && (
-              <DropdownMenuItem onClick={() => shell.openAdbInstall?.()}>
-                <Wrench />{t('nav.t030')}</DropdownMenuItem>
             )}
             {shell.togglePin && (
               <DropdownMenuItem onClick={handleTogglePin}>

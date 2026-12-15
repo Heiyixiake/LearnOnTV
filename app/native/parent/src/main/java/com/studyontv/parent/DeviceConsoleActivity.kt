@@ -111,17 +111,6 @@ class DeviceConsoleActivity : Activity() {
         }
 
         @JavascriptInterface
-        fun openAdbInstall() {
-            runOnUiThread {
-                startActivity(
-                    Intent(this@DeviceConsoleActivity, AdbWizardActivity::class.java)
-                        .putExtra(AdbWizardActivity.EXTRA_PREFILL_IP, targetHost.ip)
-                        .putExtra(AdbWizardActivity.EXTRA_FIX_ONLY, false)
-                )
-            }
-        }
-
-        @JavascriptInterface
         fun isPinned(): Boolean =
             DeviceStore.load(this@DeviceConsoleActivity).firstOrNull { it.id == deviceId }?.pinned == true
 

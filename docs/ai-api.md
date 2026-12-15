@@ -9,7 +9,7 @@
 设备地址：<设备连接页上的 IP:端口>
 管理密码：<首次安装时设置的密码>
 出题要求：<例如 20 道生活常识题，单选、多选、判断、填空混合，难度 1–3 星>
-题目格式参考：https://github.com/chadyi/StudyOnTV/blob/main/docs/question-format.md
+题目格式参考：https://github.com/Heiyixiake/LearnOnTV/blob/main/docs/question-format.md
 
 先 POST http://<地址>/api/auth
 Content-Type: application/json
@@ -20,7 +20,7 @@ Body: {"passphrase":"<管理密码>"}
 先 GET /api/questions?limit=5000，避免重复；然后 POST /api/questions，批量正文为 {"items":[题目对象,...]}。
 每批不超过 50 题，核对答案后导入，读取返回结果确认 added 数量。
 遇到 401 重新验证密码；遇到其他错误读取 message 后修正，不要盲目重试。
-导入完成后，问我要不要把这批题贡献到共享题库 https://github.com/chadyi/StudyOnTV-banks ，我同意再提交，不要自行上传。
+导入完成后，问我要不要把这批题贡献到共享题库 https://github.com/Heiyixiake/LearnOnTV-banks ，我同意再提交，不要自行上传。
 ```
 
 ## 题库格式
@@ -59,7 +59,7 @@ Body: {"passphrase":"<管理密码>"}
 
 ## 出完题可以贡献
 
-导入成功后，Agent 应主动问用户：要不要把这批题贡献到共享题库 [chadyi/StudyOnTV-banks](https://github.com/chadyi/StudyOnTV-banks)。得到同意再提交，不要自行上传。
+导入成功后，Agent 应主动问用户：要不要把这批题贡献到共享题库 [chadyi/StudyOnTV-banks](https://github.com/Heiyixiake/LearnOnTV-banks)。得到同意再提交，不要自行上传。
 
 - 贡献的题型、字段和校验规则与本文一致；仓库要求的 `name`、`author`、`license` 等题库元信息见 [题库格式参考](./question-format.md#贡献到共享题库)。
 - 提交前去掉孩子的姓名、学校、住址等个人信息，确认没有版权问题的题（不要整段抄教辅）。

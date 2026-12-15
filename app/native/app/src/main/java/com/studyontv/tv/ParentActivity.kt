@@ -140,6 +140,10 @@ class ParentActivity : Activity() {
         if (!setup || changing) column.addView(TvUi.button(this, getString(if (changing) R.string.common_cancel else R.string.parent_btn_back_quiz)) {
             if (changing) connection() else { startActivity(Intent(this, MainActivity::class.java)); finish() }
         }, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(12) })
+        // 管理密码是可选的：首次进入家长设置时允许先跳过，直接去学习；之后随时可重新进入设置密码
+        if (setup && !changing) column.addView(TvUi.button(this, getString(R.string.parent_btn_skip_setup)) {
+            startActivity(Intent(this, MainActivity::class.java)); finish()
+        }, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(12) })
         if (setup && !changing) column.addView(text(getString(if (tv) R.string.parent_setup_tip_tv else R.string.parent_setup_tip_mobile), 14f, TvUi.muted(this)))
         setContentView(ScrollView(this).apply { isFillViewport = true; setBackgroundColor(TvUi.background(this@ParentActivity)); addView(content) })
         secret.requestFocus()

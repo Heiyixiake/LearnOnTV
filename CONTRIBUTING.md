@@ -75,7 +75,7 @@ npm test
 
 - 内置题库：`data/seed.json`；格式见 [题目格式](docs/question-format.md)
 - 文档：`docs/`；第三方自动化模板：`integrations/`
-- 共享题库仓库：https://github.com/chadyi/StudyOnTV-banks
+- 共享题库仓库：https://github.com/Heiyixiake/LearnOnTV-banks
 
 ## 分支命名
 
@@ -192,6 +192,6 @@ cd parent-ui && npx tsc --noEmit && npm test
 
 ## 共享题库
 
-题库内容单独放在 https://github.com/chadyi/StudyOnTV-banks ，不占本仓库的体积，也不和代码发版绑在一起。投稿方式、目录规范和质量分级（`verified` / `auto-checked` / `draft`）见该仓库的 `CONTRIBUTING.md`。
+题库内容单独放在 https://github.com/Heiyixiake/LearnOnTV-banks ，不占本仓库的体积，也不和代码发版绑在一起。投稿方式、目录规范和质量分级（`verified` / `auto-checked` / `draft`）见该仓库的 `CONTRIBUTING.md`。
 
 家长面板「题库 → 在线题库」会读取这份仓库的 `index.json`，点一下就能导入；CI 会校验格式、重建索引，并在 PR 里贴出题数与题型分布。

@@ -1,7 +1,6 @@
 package com.studyontv.parent
 
 import android.content.Context
-import android.net.Uri
 import org.json.JSONObject
 import java.io.File
 import java.io.FileInputStream
@@ -9,27 +8,19 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
-import java.net.URLEncoder
 import java.security.MessageDigest
 import java.util.Locale
 
 /**
- * 为无线 ADB 一键装机获取受控端最新 APK：
- * 1. 优先查蒲公英公开检查接口（国内网络直连快）；
- * 2. 回退到 GitHub `update.json`（jsDelivr CDN + raw.githubusercontent）；
- * 3. 支持家长直接选取手机里已下载好的本地 `.apk` 文件（零网络依赖）。
+ * 读取本仓库 `update.json` 获取最新 APK 元信息并下载缓存：
+ * 只走 GitHub Release 直链，不再依赖任何第三方分发平台。
  */
 object ReleaseApkFetcher {
-    private const val PGYER_CHECK_URL = "https://www.pgyer.com/apiv1/update/check"
-    private const val PGYER_SDK_API_KEY = "305092bc73c180b55c26012a94809131"
-    private const val USER_AGENT = "Mozilla/5.0 (Linux; Android 10; StudyOnTV-Parent) AppleWebKit/537.36"
+    private const val USER_AGENT = "Mozilla/5.0 (Linux; Android 10; LearnOnTV-Parent) AppleWebKit/537.36"
     private const val MAX_APK_BYTES = 150L * 1024L * 1024L
     private const val MAX_REDIRECTS = 6
 
-    private val MANIFEST_URLS = listOf(
-        "https://cdn.jsdelivr.net/gh/chadyi/StudyOnTV@main/update.json",
-        "https://raw.githubusercontent.com/chadyi/StudyOnTV/main/update.json"
-    )
+    private val MANIFEST_URLS = listOf(ParentLinks.RAW_UPDATE_JSON)
 
     data class ReleaseMeta(
         val flavor: TvProvisioner.TargetFlavor,
@@ -42,11 +33,6 @@ object ReleaseApkFetcher {
 
     fun fetchLatestMeta(flavor: TvProvisioner.TargetFlavor): ReleaseMeta {
         val errors = ArrayList<String>()
-        try {
-            fetchFromPgyer(flavor)?.let { return it }
-        } catch (e: Exception) {
-            errors.add("蒲公英：${e.message}")
-        }
         for (url in MANIFEST_URLS) {
             try {
                 fetchFromManifest(url, flavor)?.let { return it }
@@ -54,52 +40,7 @@ object ReleaseApkFetcher {
                 errors.add("${URL(url).host}：${e.message}")
             }
         }
-        throw IOException("获取安装包失败，可改选「本地安装包」")
-    }
-
-    private fun fetchFromPgyer(flavor: TvProvisioner.TargetFlavor): ReleaseMeta? {
-        val form = listOf(
-            "_api_key" to PGYER_SDK_API_KEY,
-            "agKey" to flavor.pgyerKey,
-            "version" to "0.0.0",
-            "build" to "0",
-            "sdkapi" to "30"
-        ).joinToString("&") { (k, v) -> "$k=${URLEncoder.encode(v, "UTF-8")}" }
-
-        val conn = (URL(PGYER_CHECK_URL).openConnection() as HttpURLConnection).apply {
-            requestMethod = "POST"
-            connectTimeout = 7_000
-            readTimeout = 10_000
-            doOutput = true
-            setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
-            setRequestProperty("User-Agent", USER_AGENT)
-            setRequestProperty("Accept", "application/json")
-        }
-        return try {
-            conn.outputStream.use { it.write(form.toByteArray(Charsets.UTF_8)) }
-            val code = conn.responseCode
-            val body = (if (code in 200..299) conn.inputStream else conn.errorStream)
-                ?.use { it.readBytes().toString(Charsets.UTF_8) }.orEmpty()
-            if (code !in 200..299) throw IOException("HTTP $code")
-            val root = JSONObject(body)
-            if (root.optInt("code", -1) != 0) {
-                throw IOException(root.optString("message").ifEmpty { "接口返回失败" })
-            }
-            val data = root.optJSONObject("data") ?: return null
-            val url = data.optString("downloadURL").trim().replaceFirst("http://", "https://")
-            if (!url.startsWith("https://www.pgyer.com/app/installUpdate/")) return null
-            val version = data.optString("version").trim().removePrefix("v").ifEmpty { "latest" }
-            ReleaseMeta(
-                flavor = flavor,
-                version = version,
-                downloadUrl = url,
-                sha256 = data.optString("sha256").trim().lowercase(Locale.ROOT),
-                expectedSize = 0L,
-                source = "蒲公英"
-            )
-        } finally {
-            conn.disconnect()
-        }
+        throw IOException("获取安装包失败，请检查网络或稍后重试")
     }
 
     private fun fetchFromManifest(manifestUrl: String, flavor: TvProvisioner.TargetFlavor): ReleaseMeta? {
@@ -231,42 +172,6 @@ object ReleaseApkFetcher {
             throw e
         } finally {
             conn?.disconnect()
-        }
-    }
-
-    /** 将家长通过系统文件选择器选中的本地 APK 拷贝到缓存并做基本校验。 */
-    fun copyLocalApk(context: Context, uri: Uri): File {
-        val dir = File(context.cacheDir, "apks").apply { mkdirs() }
-        val dst = File(dir, "local-selected.apk")
-        val tmp = File(dir, "local-selected.apk.tmp")
-        try {
-            val stream = context.contentResolver.openInputStream(uri)
-                ?: throw IOException("无法读取选中的 APK 文件")
-            var total = 0L
-            val buf = ByteArray(16 * 1024)
-            stream.use { input ->
-                FileOutputStream(tmp).use { output ->
-                    while (true) {
-                        val n = input.read(buf)
-                        if (n <= 0) break
-                        total += n
-                        if (total > MAX_APK_BYTES) throw IOException("文件超过 150MB 限制")
-                        output.write(buf, 0, n)
-                    }
-                }
-            }
-            if (total < 1024L || !hasZipMagic(tmp)) {
-                throw IOException("所选文件不是有效的 Android APK 安装包")
-            }
-            if (dst.exists()) dst.delete()
-            if (!tmp.renameTo(dst)) {
-                tmp.copyTo(dst, overwrite = true)
-                tmp.delete()
-            }
-            return dst
-        } catch (e: Exception) {
-            tmp.delete()
-            throw e
         }
     }
 

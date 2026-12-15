@@ -16,7 +16,7 @@ import android.widget.Toast
 
 /**
  * 无线 ADB 向导页的纯代码视图构建与局部渲染器，
- * 承载品牌指南卡、局域网扫描卡、模式/安装包选择卡与实时进度卡。
+ * 承载品牌指南卡、局域网扫描卡、权限操作卡与实时进度卡。
  */
 internal class AdbWizardViews(
     private val activity: Activity,
@@ -24,13 +24,9 @@ internal class AdbWizardViews(
     prefillIp: String,
     private val callbacks: Callbacks
 ) {
-    enum class ApkSource { AUTO_TV, AUTO_MOBILE, LOCAL_FILE }
-
     interface Callbacks {
         fun onBack()
         fun onScanAdb()
-        fun onSelectMode(mode: TvProvisioner.Mode)
-        fun onSelectApkSource(source: ApkSource)
         fun onStartProvisioning()
         fun onOpenConsole()
     }
@@ -45,13 +41,6 @@ internal class AdbWizardViews(
     private lateinit var scanAdbBtn: TextView
     private lateinit var scanAdbStatus: TextView
     private lateinit var candidatesContainer: LinearLayout
-    private lateinit var modeInstallBtn: TextView
-    private lateinit var modeFixBtn: TextView
-    private lateinit var apkSourceBox: LinearLayout
-    private lateinit var srcTvBtn: TextView
-    private lateinit var srcMobileBtn: TextView
-    private lateinit var srcLocalBtn: TextView
-    private lateinit var localApkInfoView: TextView
     private lateinit var startBtn: TextView
     private lateinit var progressCard: LinearLayout
     private lateinit var approvalBanner: TextView
@@ -103,7 +92,7 @@ internal class AdbWizardViews(
         content.addView(ParentUi.sectionTitle(activity, p, activity.getString(R.string.adb_section_target)))
         content.addView(buildTargetCard(prefillIp))
         content.addView(ParentUi.sectionTitle(activity, p, activity.getString(R.string.adb_section_action)))
-        content.addView(buildModeCard())
+        content.addView(buildActionCard())
         content.addView(buildProgressCard())
         mainScroll.addView(content)
         outer.addView(mainScroll)
@@ -175,45 +164,16 @@ internal class AdbWizardViews(
         return targetCard
     }
 
-    private fun buildModeCard(): LinearLayout {
-        val modeCard = ParentUi.card(activity, p, paddingDp = 14)
-        modeInstallBtn = makeModeButton(activity.getString(R.string.adb_mode_install)) {
-            callbacks.onSelectMode(TvProvisioner.Mode.INSTALL_AND_CONFIGURE)
-        }
-        modeFixBtn = makeModeButton(activity.getString(R.string.adb_mode_fix)) {
-            callbacks.onSelectMode(TvProvisioner.Mode.FIX_PERMISSIONS_ONLY)
-        }
-        modeCard.addView(row {
-            addView(modeInstallBtn)
-            addView(ParentUi.spacer(activity, 1, 10))
-            addView(modeFixBtn)
+    private fun buildActionCard(): LinearLayout {
+        val actionCard = ParentUi.card(activity, p, paddingDp = 14)
+        actionCard.addView(label(activity.getString(R.string.adb_action_hint), 12.5f, p.textSecondary, lineMult = 1.3f).apply {
+            setPadding(0, 0, 0, dp(12))
         })
-
-        apkSourceBox = col { setPadding(0, dp(12), 0, 0) }
-        apkSourceBox.addView(label(activity.getString(R.string.adb_version_label), 12f, p.textMuted).apply {
-            setPadding(0, 0, 0, dp(8))
-        })
-        srcTvBtn = makeChoiceRow(activity.getString(R.string.adb_src_tv)) { callbacks.onSelectApkSource(ApkSource.AUTO_TV) }
-        srcMobileBtn = makeChoiceRow(activity.getString(R.string.adb_src_mobile)) { callbacks.onSelectApkSource(ApkSource.AUTO_MOBILE) }
-        srcLocalBtn = makeChoiceRow(activity.getString(R.string.adb_src_local)) { callbacks.onSelectApkSource(ApkSource.LOCAL_FILE) }
-        apkSourceBox.addView(srcTvBtn)
-        apkSourceBox.addView(ParentUi.spacer(activity, 6))
-        apkSourceBox.addView(srcMobileBtn)
-        apkSourceBox.addView(ParentUi.spacer(activity, 6))
-        apkSourceBox.addView(srcLocalBtn)
-
-        localApkInfoView = label(sizeSp = 12f, color = p.green).apply {
-            visibility = View.GONE
-            setPadding(dp(6), dp(6), 0, 0)
-        }
-        apkSourceBox.addView(localApkInfoView)
-        modeCard.addView(apkSourceBox)
-        modeCard.addView(ParentUi.spacer(activity, 14))
-        startBtn = ParentUi.primaryButton(activity, p, activity.getString(R.string.adb_btn_start_install)) {
+        startBtn = ParentUi.primaryButton(activity, p, activity.getString(R.string.adb_btn_start_fix)) {
             callbacks.onStartProvisioning()
         }
-        modeCard.addView(startBtn)
-        return modeCard
+        actionCard.addView(startBtn)
+        return actionCard
     }
 
     private fun buildProgressCard(): LinearLayout {
@@ -253,25 +213,6 @@ internal class AdbWizardViews(
         return progressCard
     }
 
-    private fun makeModeButton(text: String, onClick: () -> Unit): TextView =
-        label(text, 13f, p.textSecondary, bold = true).apply {
-            gravity = Gravity.CENTER
-            val pad = dp(10)
-            setPadding(pad, pad, pad, pad)
-            layoutParams = LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)
-            isClickable = true
-            isFocusable = true
-            setOnClickListener { onClick() }
-        }
-
-    private fun makeChoiceRow(text: String, onClick: () -> Unit): TextView =
-        label(text, 13f, p.textPrimary).apply {
-            setPadding(dp(12), dp(10), dp(12), dp(10))
-            isClickable = true
-            isFocusable = true
-            setOnClickListener { onClick() }
-        }
-
     fun currentIpInput(): String = ipInput.text?.toString().orEmpty()
 
     fun renderBrandGuide() {
@@ -291,41 +232,11 @@ internal class AdbWizardViews(
         guideTipView.text = current.tip
     }
 
-    fun renderModeAndSource(
-        mode: TvProvisioner.Mode,
-        apkSource: ApkSource,
-        localApkLabel: String,
-        hasLocalApk: Boolean,
-        isRunning: Boolean
-    ) {
-        val isInstall = mode == TvProvisioner.Mode.INSTALL_AND_CONFIGURE
-        applyToggleStyle(modeInstallBtn, isInstall)
-        applyToggleStyle(modeFixBtn, !isInstall)
-        apkSourceBox.visibility = if (isInstall) View.VISIBLE else View.GONE
-        applyChoiceStyle(srcTvBtn, apkSource == ApkSource.AUTO_TV)
-        applyChoiceStyle(srcMobileBtn, apkSource == ApkSource.AUTO_MOBILE)
-        applyChoiceStyle(srcLocalBtn, apkSource == ApkSource.LOCAL_FILE)
-        localApkInfoView.visibility = if (apkSource == ApkSource.LOCAL_FILE && hasLocalApk) {
-            localApkInfoView.text = activity.getString(R.string.adb_local_selected, localApkLabel)
-            View.VISIBLE
-        } else View.GONE
+    fun renderAction(isRunning: Boolean) {
         if (!isRunning) {
             startBtn.isEnabled = true
-            startBtn.text = activity.getString(if (isInstall) R.string.adb_btn_start_install else R.string.adb_btn_start_fix)
+            startBtn.text = activity.getString(R.string.adb_btn_start_fix)
         }
-    }
-
-    private fun applyToggleStyle(view: TextView, selected: Boolean) {
-        view.setTextColor(if (selected) p.accentText else p.textSecondary)
-        view.background = ParentUi.roundedBg(activity, if (selected) p.accentSoft else p.surfaceAlt, radiusDp = 12, strokeColor = if (selected) p.accent else p.border, strokeWidthDp = if (selected) 2 else 1, clickable = true)
-    }
-
-    private fun applyChoiceStyle(view: TextView, selected: Boolean) {
-        val clean = view.text.toString().removePrefix("●  ").removePrefix("○  ")
-        view.text = (if (selected) "●  " else "○  ") + clean
-        view.setTextColor(if (selected) p.accentText else p.textPrimary)
-        view.setTypeface(null, if (selected) Typeface.BOLD else Typeface.NORMAL)
-        view.background = ParentUi.roundedBg(activity, if (selected) p.accentSoft else p.surfaceAlt, radiusDp = 10, strokeColor = if (selected) p.accent else p.border, clickable = true)
     }
 
     fun setScanningState(scanning: Boolean, statusText: String, clearCandidates: Boolean = false) {

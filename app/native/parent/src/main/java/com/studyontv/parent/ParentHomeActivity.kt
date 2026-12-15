@@ -21,7 +21,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * 家长端首页：
  * 1. 自动扫描并记住家里运行「题了个题」的电视与平板（支持按 deviceId 自动跟进 IP 变化）；
  * 2. 一键打开任意设备的 `/admin/` 家长管理后台；
- * 3. 一键进入「无线 ADB 一键装电视 / 修权限」向导；
+ * 3. 一键进入「无线 ADB 开启权限」向导（只授权，不安装应用）；
  * 4. 支持手动输入局域网 IP 探测与复制电脑管理网址。
  */
 class ParentHomeActivity : Activity() {
@@ -112,12 +112,8 @@ class ParentHomeActivity : Activity() {
         }
         titleCol.addView(subtitleView)
         header.addView(titleCol)
-        header.addView(ParentUi.secondaryButton(this, p, getString(R.string.lang_btn)) {
-            showLanguageDialog()
-        })
-        header.addView(ParentUi.spacer(this, 1, 8))
         header.addView(ParentUi.tintedButton(this, p.accentSoft, p.accentText, getString(R.string.home_add_device)) {
-            openAdbWizard(prefillIp = null, fixOnly = false)
+            openAdbWizard(prefillIp = null)
         })
         root.addView(header)
         updateNetworkSubtitle()
@@ -158,24 +154,6 @@ class ParentHomeActivity : Activity() {
             triggerLanScan(fromPull = true)
         }
         return pullRefresh
-    }
-
-    private fun showLanguageDialog() {
-        val codes = listOf(ParentLocale.SYSTEM) + ParentLocale.OPTIONS.map { it.code }
-        val labels = (listOf(getString(R.string.lang_follow_system)) + ParentLocale.OPTIONS.map { it.nativeLabel }).toTypedArray()
-        val currentIdx = codes.indexOf(ParentLocale.getSetting(this)).coerceAtLeast(0)
-        AlertDialog.Builder(this)
-            .setTitle(getString(R.string.lang_dialog_title))
-            .setSingleChoiceItems(labels, currentIdx) { dialog, which ->
-                val chosen = codes.getOrElse(which) { ParentLocale.SYSTEM }
-                dialog.dismiss()
-                if (chosen != ParentLocale.getSetting(this)) {
-                    ParentLocale.setSetting(this, chosen)
-                    recreate()
-                }
-            }
-            .setNegativeButton(getString(R.string.common_cancel), null)
-            .show()
     }
 
     private fun updateNetworkSubtitle() {
@@ -424,11 +402,10 @@ class ParentHomeActivity : Activity() {
         )
     }
 
-    private fun openAdbWizard(prefillIp: String?, fixOnly: Boolean) {
+    private fun openAdbWizard(prefillIp: String?) {
         startActivity(
             Intent(this, AdbWizardActivity::class.java)
                 .putExtra(AdbWizardActivity.EXTRA_PREFILL_IP, prefillIp.orEmpty())
-                .putExtra(AdbWizardActivity.EXTRA_FIX_ONLY, fixOnly)
         )
     }
 }

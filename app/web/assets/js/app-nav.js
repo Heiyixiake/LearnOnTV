@@ -142,6 +142,9 @@
     if (action === 'parent-unlock') app.requestParentUnlock();
     if (action === 'settings-unlock') app.requestSettingsUnlock();
     if (action === 'open-local-admin') { app.openLocalAdmin(); return; }
+    if (action === 'welcome-start') { app.welcomeStartStudy(); return; }
+    if (action === 'welcome-permissions') { app.welcomeOpenPermissions(); return; }
+    if (action === 'welcome-exit') { app.welcomeExit(); return; }
     if (action === 'copy-pair-url') { app.copyPairUrl(); return; }
     if (action === 'permissions' || action === 'password') app.nativeCall(action === 'permissions' ? 'openPermissions' : 'changePassword');
     if (action === 'clear-drawing') { state.draft.drawing = ''; app.renderQuestion(); }

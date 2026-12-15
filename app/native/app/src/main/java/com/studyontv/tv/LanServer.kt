@@ -204,6 +204,9 @@ class LanServer(
         }
 
         if (path == "/api/auth" && method == "POST") {
+            if (!AdminAuth.configured(context)) {
+                return json(out, 409, err("not_configured").put("message", "这台电视还没有设置管理密码，请先在电视上打开家长设置并创建密码"), origin)
+            }
             val input = try { JSONObject(body) } catch (_: Exception) { JSONObject() }
             val remember = input.optBoolean("remember")
             val session = AdminAuth.login(context, input.optString("passphrase"), remember)

@@ -43,11 +43,10 @@ open class MainActivity : Activity() {
         // 进程被杀 / 升级后先恢复上次遗留的媒体流静音，避免电视一直无声（issue #116）。
         // 放在配置检查之前：即使还没完成设置，也不该让整机保持静音。
         MediaPause.recover(this)
-        if (!AdminAuth.configured(this)) {
-            startActivity(Intent(this, ParentActivity::class.java)); finish(); return
-        }
-        if (!Prefs.onboarded(this)) {
-            startActivity(Intent(this, OnboardingActivity::class.java)); finish(); return
+        // 首次启动先进入欢迎引导页（扫码装家长端 / 配置权限 / 直接开始学习 / 退出到桌面）。
+        // 管理密码改为可选：不再强制先设密码，也不再强制先配权限；看过引导后启动直接进主界面。
+        if (!Prefs.welcomeSeen(this)) {
+            startActivity(Intent(this, WelcomeActivity::class.java)); finish(); return
         }
         if (handleWatchdogRevive(intent)) return
         DeviceRuntime.ensure(this)
@@ -72,6 +71,8 @@ open class MainActivity : Activity() {
     private fun checkCrashReport() {
         if (!CrashDetector.hasPending(this)) return
 
+        // 中文版禁用上游作者的 Bugly 账号（APP_ID 为空），不再弹崩溃上传同意框
+        if (!BuglyInit.available) { CrashDetector.readAndClear(this); return }
         // EU 仅本地隐私版：不弹外部上传征求框，直接清理遗留崩溃标记
         if (LocalOnlyGuard.enabled) {
             CrashDetector.readAndClear(this)

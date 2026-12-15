@@ -1,6 +1,5 @@
 import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import zhCN from './locales/zh-CN.json';
-import en from './locales/en.json';
 import {
   LANGUAGE_OPTIONS,
   SYSTEM_LANGUAGE,
@@ -13,66 +12,38 @@ import {
 
 export type MessageKey = keyof typeof zhCN;
 export type MessageParams = Record<string, string | number | null | undefined>;
-type Dictionary = Record<string, string>;
 
 const STORAGE_KEY = 'sotv_ui_language';
-const cache: Partial<Record<LocaleCode, Dictionary>> = {
-  'zh-CN': zhCN,
-  en,
-};
-
-async function loadLocalePack(code: LocaleCode): Promise<Dictionary> {
-  if (cache[code]) return cache[code]!;
-  let mod: { default: Dictionary };
-  switch (code) {
-    case 'zh-TW': mod = await import('./locales/zh-TW.json'); break;
-    case 'vi': mod = await import('./locales/vi.json'); break;
-    case 'ja': mod = await import('./locales/ja.json'); break;
-    case 'ko': mod = await import('./locales/ko.json'); break;
-    case 'es': mod = await import('./locales/es.json'); break;
-    case 'fr': mod = await import('./locales/fr.json'); break;
-    case 'de': mod = await import('./locales/de.json'); break;
-    case 'ru': mod = await import('./locales/ru.json'); break;
-    case 'th': mod = await import('./locales/th.json'); break;
-    case 'id': mod = await import('./locales/id.json'); break;
-    case 'zh-CN': return zhCN;
-    case 'en':
-    default: return en;
-  }
-  cache[code] = mod.default;
-  return mod.default;
-}
+const dictionary: Record<string, string> = zhCN;
+const LOCKED_LOCALE: LocaleCode = 'zh-CN';
 
 function readStoredSetting(): LanguageSetting {
   try {
     return normalizeLanguageSetting(window.localStorage.getItem(STORAGE_KEY));
   } catch {
-    return SYSTEM_LANGUAGE;
+    return LOCKED_LOCALE;
   }
 }
 
-function persistSetting(value: LanguageSetting) {
+function persistSetting(_value: LanguageSetting) {
   try {
-    if (value === SYSTEM_LANGUAGE) window.localStorage.removeItem(STORAGE_KEY);
-    else window.localStorage.setItem(STORAGE_KEY, value);
+    // 中文版锁定，不再保留语言偏好
+    window.localStorage.removeItem(STORAGE_KEY);
   } catch {
     // 忽略无痕模式或受限环境下的存储异常
   }
 }
 
-let activeCode: LocaleCode = resolveLocaleCode(readStoredSetting());
+let activeCode: LocaleCode = LOCKED_LOCALE;
 const listeners = new Set<() => void>();
 
 function notifyListeners() {
   for (const fn of listeners) fn();
 }
 
-export function setActiveLocale(code: LocaleCode) {
-  activeCode = code;
-  if (typeof document !== 'undefined') document.documentElement.lang = code;
-  if (!cache[code]) {
-    void loadLocalePack(code).then(() => notifyListeners()).catch(() => {});
-  }
+export function setActiveLocale(_code: LocaleCode) {
+  activeCode = LOCKED_LOCALE;
+  if (typeof document !== 'undefined') document.documentElement.lang = LOCKED_LOCALE;
   notifyListeners();
 }
 
@@ -81,11 +52,7 @@ export function getActiveLocale(): LocaleCode {
 }
 
 export function t(key: MessageKey | string, params?: MessageParams): string {
-  const dict = cache[activeCode];
-  const raw =
-    dict && Object.prototype.hasOwnProperty.call(dict, key)
-      ? dict[key]
-      : (en[key as MessageKey] ?? zhCN[key as MessageKey] ?? key);
+  const raw = Object.prototype.hasOwnProperty.call(dictionary, key) ? dictionary[key] : key;
   return formatMessage(raw, params);
 }
 
@@ -98,17 +65,16 @@ interface I18nContextValue {
 }
 
 const I18nContext = createContext<I18nContextValue>({
-  setting: SYSTEM_LANGUAGE,
-  locale: activeCode,
+  setting: LOCKED_LOCALE,
+  locale: LOCKED_LOCALE,
   setLanguage: () => {},
   syncFromDevice: () => {},
   t,
 });
 
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [setting, setSettingState] = useState<LanguageSetting>(() => readStoredSetting());
   const [tick, setTick] = useState(0);
-  const locale = resolveLocaleCode(setting);
+  const locale: LocaleCode = resolveLocaleCode(readStoredSetting());
 
   useEffect(() => {
     const onTick = () => setTick((n) => n + 1);
@@ -121,21 +87,16 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   }, [locale]);
 
   const setLanguage = useCallback((next: LanguageSetting) => {
-    const clean = normalizeLanguageSetting(next);
-    persistSetting(clean);
-    setSettingState(clean);
+    persistSetting(normalizeLanguageSetting(next));
   }, []);
 
-  const syncFromDevice = useCallback((deviceLang?: string | null) => {
-    if (!deviceLang) return;
-    const clean = normalizeLanguageSetting(deviceLang);
-    persistSetting(clean);
-    setSettingState((prev) => (prev === clean ? prev : clean));
+  const syncFromDevice = useCallback((_deviceLang?: string | null) => {
+    persistSetting(LOCKED_LOCALE);
   }, []);
 
   const value = useMemo<I18nContextValue>(
-    () => ({ setting, locale, setLanguage, syncFromDevice, t }),
-    [setting, locale, tick, setLanguage, syncFromDevice],
+    () => ({ setting: LOCKED_LOCALE, locale, setLanguage, syncFromDevice, t }),
+    [locale, tick, setLanguage, syncFromDevice],
   );
 
   return (

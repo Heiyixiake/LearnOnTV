@@ -31,6 +31,7 @@ class OnboardingActivity : Activity() {
     }
     private val tv get() = DeviceBridge.isTv(this)
     private fun dp(value: Int) = TvUi.dp(this, value)
+    private var fromWelcome = false
 
     override fun attachBaseContext(newBase: android.content.Context) {
         super.attachBaseContext(AppLocale.wrap(newBase))
@@ -38,9 +39,7 @@ class OnboardingActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        if (!AdminAuth.configured(this)) {
-            startActivity(Intent(this, ParentActivity::class.java)); finish(); return
-        }
+        fromWelcome = intent.getBooleanExtra(EXTRA_FROM_WELCOME, false)
         DeviceRuntime.ensure(this)
         if (tv) requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         val p = TvUi.palette(this)
@@ -70,9 +69,12 @@ class OnboardingActivity : Activity() {
         val manage = TvUi.button(this, getString(R.string.onboard_btn_finish_parent), true) { complete(true) }.apply { minHeight = dp(52); minimumHeight = dp(52) }
         val learn = TvUi.button(this, getString(R.string.onboard_btn_start_study)) { complete(false) }.apply { minHeight = dp(52); minimumHeight = dp(52) }
         val studyOnly = TvUi.button(this, getString(R.string.onboard_btn_study_only)) { completeStudyOnly() }.apply { minHeight = dp(52); minimumHeight = dp(52) }
+        val back = TvUi.button(this, getString(if (fromWelcome) R.string.welcome_btn_back else R.string.common_back)) { finish() }.apply { minHeight = dp(52); minimumHeight = dp(52) }
         actions.addView(manage, LinearLayout.LayoutParams(-1, -2))
         actions.addView(learn, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(if (tv) 12 else 10) })
-        actions.addView(studyOnly, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(if (tv) 12 else 10) })
+        // 首启欢迎页进来的：上一页已经有「直接开始学习」，这里不再重复「仅刷题」入口
+        if (!fromWelcome) actions.addView(studyOnly, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(if (tv) 12 else 10) })
+        actions.addView(back, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(if (tv) 12 else 10) })
 
         // 右侧：权限列表
         val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -189,6 +191,8 @@ class OnboardingActivity : Activity() {
             Toast.makeText(this, getString(R.string.onboard_toast_service_not_started), Toast.LENGTH_SHORT).show()
         }
         GateService.refreshNow()
+        Prefs.setWelcomeSeen(this, true)
+        if (fromWelcome) setResult(RESULT_OK)
         startActivity(Intent(this, if (manage) ParentActivity::class.java else MainActivity::class.java))
         finish()
     }
@@ -200,6 +204,8 @@ class OnboardingActivity : Activity() {
         Prefs.setOnboarded(this, true)
         GateService.hideGates()
         GateService.refreshNow()
+        Prefs.setWelcomeSeen(this, true)
+        if (fromWelcome) setResult(RESULT_OK)
         startActivity(Intent(this, MainActivity::class.java))
         finish()
     }
@@ -237,5 +243,10 @@ class OnboardingActivity : Activity() {
     override fun onPause() {
         handler.removeCallbacks(refreshStatus)
         super.onPause()
+    }
+
+    companion object {
+        /** 由首启欢迎页（WelcomeActivity）进入：完成后回传 RESULT_OK，返回键回到欢迎页 */
+        const val EXTRA_FROM_WELCOME = "from_welcome"
     }
 }

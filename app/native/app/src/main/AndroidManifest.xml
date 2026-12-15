@@ -104,6 +104,13 @@
 
         <activity android:name=".EducationalVideoActivity" android:exported="false" android:configChanges="orientation|screenSize" />
 
+        <!-- 首次启动欢迎引导页（#/welcome）：只由 MainActivity 在 welcome_seen=false 时拉起 -->
+        <activity
+            android:name=".WelcomeActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|navigation"
+            android:exported="false"
+            android:screenOrientation="unspecified" />
+
         <activity
             android:name=".UpdateActivity"
             android:configChanges="orientation|screenSize|keyboardHidden|navigation"

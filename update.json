@@ -2,27 +2,26 @@
   "version": "0.6.8",
   "versionCode": 76,
   "force": false,
-  "notes": "release: v0.6.8\n\n- 新增多孩顶部快速切换条：拥有 2 个及以上孩子时，在首页、学习计划、错题库、学情与记录及朗读设置顶部高亮展示并一键切换（单孩家庭自动隐藏，零干扰）\n- 题目朗读支持按孩子独立设置「出题立即朗读 / 手动点击朗读」与「朗读内容」，并在「学习计划 → 答题奖励」直接透出入口，低年级自动读、高年级安静做题互不干扰\n- 「随机打乱选项顺序」移至学习计划主区域且新装默认开启，「先背再测」收进更多设置\n- 首页顶部新增按需提醒卡片：新版本下载就绪一键去安装、管控权限缺失或无障碍被关闭时直达修复、题量较少时一键直达官方题库市场\n- 作答批改页新增「AI 自动批改」直达开启与配置入口\n- 补齐脱敏运行概览统计字段（EU 仅本地隐私版保持零上报）",
-  "publishedAt": "2026-12-09T03:11:14.487Z",
+  "notes": "LearnOnTV 中文版\n\n- 全中文界面（四端仅保留简体中文）\n- 首次启动欢迎引导页：扫码下载家长端、在这台电视上配置权限、直接开始学习、退出到电视桌面\n- 管理密码改为可选：只在进入家长设置时创建，答题看视频不需要密码\n- 家长端聚焦「开启电视权限」：通过 ADB 一键授权，不再向电视推送安装包\n- 所有 APK 固定发布到 build-latest 标签，家长端下载直链长期有效",
+  "publishedAt": "2026-12-15T03:00:00.000Z",
   "assets": {
     "tv": {
-      "name": "StudyOnTV-Android-TV-v0.6.8.apk",
-      "url": "https://github.com/chadyi/StudyOnTV/releases/download/v0.6.8/StudyOnTV-Android-TV-v0.6.8.apk",
-      "sha256": "5d52a3274cb0d03df8aa060074c2deee1032b1340309ba272101b23bcccccc3e",
-      "size": 4285489
+      "name": "LearnOnTV-TV.apk",
+      "url": "https://github.com/Heiyixiake/LearnOnTV/releases/download/build-latest/LearnOnTV-TV.apk",
+      "sha256": "",
+      "size": 0
     },
     "mobile": {
-      "name": "StudyOnTV-Mobile-v0.6.8.apk",
-      "url": "https://github.com/chadyi/StudyOnTV/releases/download/v0.6.8/StudyOnTV-Mobile-v0.6.8.apk",
-      "sha256": "3ff0ba8a316021f3490d654935f5e563b3687d3058c652389684101da8d88d3b",
-      "size": 4287119
+      "name": "LearnOnTV-Mobile.apk",
+      "url": "https://github.com/Heiyixiake/LearnOnTV/releases/download/build-latest/LearnOnTV-Mobile.apk",
+      "sha256": "",
+      "size": 0
     },
     "parent": {
-      "name": "StudyOnTV-Parent-v0.6.8.apk",
-      "url": "https://github.com/chadyi/StudyOnTV/releases/download/v0.6.8/StudyOnTV-Parent-v0.6.8.apk",
-      "sha256": "c2c4a5bc57ad16979196a1d77c899f0da49973cba756d52a274e7117cbf76eff",
-      "size": 827869,
-      "pgyerUrl": "https://www.pgyer.com/tilegetijiazhangduan"
+      "name": "LearnOnTV-Parent.apk",
+      "url": "https://github.com/Heiyixiake/LearnOnTV/releases/download/build-latest/LearnOnTV-Parent.apk",
+      "sha256": "",
+      "size": 0
     }
   }
 }
